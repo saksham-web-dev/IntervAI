@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interview Results - IntervAI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script>
+        (function () {
+            if (localStorage.getItem("intervai-theme") === "dark") {
+                document.documentElement.classList.add("dark-mode");
+            }
+        })();
+    </script>
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <a href="/" class="brand" aria-label="IntervAI Home">
+        <img src="{{ url_for('static', filename='images/intervai-icon.png') }}"
+             alt="IntervAI" class="brand-icon">
+        <span class="brand-name">Interv<span>AI</span></span>
+    </a>
+
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="{{ url_for('dashboard_bp.dashboard') }}">Dashboard</a>
+    </div>
+
+    <button class="theme-toggle" id="themeToggle"
+            type="button"
+            aria-label="Switch to dark mode"
+            title="Switch to dark mode">
+        <span id="themeIcon">🌙</span>
+        <span id="themeText">Dark</span>
+    </button>
+
+</nav>
+
+<main class="completed-page">
+
+    <div class="completed-card">
+
+        <div class="success-icon">✓</div>
+
+        <h1>Interview Completed!</h1>
+
+        <p>
+            Great job! You have completed all
+            {{ total }} questions.
+        </p>
+
+        <!-- SCORE -->
+        <div class="score-section">
+
+            <div class="score-circle">
+                <strong>{{ score }}</strong>
+                <span>/ 100</span>
+            </div>
+
+            <h2>Overall Score</h2>
+
+        </div>
+
+        <!-- PERFORMANCE -->
+        <div class="completion-info">
+
+            <div>
+                <strong>{{ answered }}</strong>
+                <span>Answered</span>
+            </div>
+
+            <div>
+                <strong>{{ total }}</strong>
+                <span>Questions</span>
+            </div>
+
+        </div>
+
+        <!-- FEEDBACK -->
+        <div class="feedback-box">
+
+            <h2>AI Feedback</h2>
+
+            <p>{{ feedback }}</p>
+
+        </div>
+
+        <!-- STRENGTHS -->
+        <div class="feedback-box">
+
+            <h2>Strengths</h2>
+
+            <ul>
+                {% for strength in strengths %}
+                    <li>{{ strength }}</li>
+                {% endfor %}
+            </ul>
+
+        </div>
+
+        <!-- AREAS TO IMPROVE -->
+        <div class="feedback-box">
+
+            <h2>Areas to Improve</h2>
+
+            <ul>
+                {% for weakness in weaknesses %}
+                    <li>{{ weakness }}</li>
+                {% endfor %}
+            </ul>
+
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="result-actions">
+
+            <a href="{{ url_for('interview_setup') }}"
+                class="primary-btn">
+                Start Another Interview
+            </a>
+
+            <a href="{{ url_for('dashboard_bp.dashboard') }}"
+               class="secondary-btn">
+                View Dashboard
+            </a>
+
+            <a href="/"
+               class="secondary-btn">
+                Back to Home
+            </a>
+
+        </div>
+
+    </div>
+
+</main>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>

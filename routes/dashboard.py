@@ -1,0 +1,178 @@
+from flask import Blueprint, render_template
+
+from models.database import (
+    get_all_interviews,
+    get_interview_statistics
+)
+
+
+dashboard_bp = Blueprint(
+    "dashboard_bp",
+    __name__,
+    url_prefix=""
+)
+
+
+@dashboard_bp.route("/dashboard")
+def dashboard():
+
+    # ======================================================
+    # GET DATA FROM DATABASE
+    # ======================================================
+
+    interviews = get_all_interviews()
+    statistics = get_interview_statistics()
+
+
+    # ======================================================
+    # BASIC STATISTICS
+    # ======================================================
+
+    total_interviews = statistics["total_interviews"]
+    average_score = round(statistics["average_score"], 1)
+    best_score = round(statistics["best_score"], 1)
+    total_questions = statistics["total_questions"]
+
+
+    # ======================================================
+    # RECENT INTERVIEWS
+    # ======================================================
+
+    recent_interviews = []
+
+    for interview in interviews[:10]:
+
+        recent_interviews.append({
+            "role": interview["role"],
+            "interview_type": interview["interview_type"],
+            "difficulty": interview["difficulty"],
+            "score": round(interview["score"], 1),
+            "performance": interview["performance"],
+            "answered_questions": interview["answered_questions"],
+            "total_questions": interview["total_questions"],
+            "date": interview["created_at"]
+        })
+
+
+    # ======================================================
+    # PROGRESS DATA
+    # ======================================================
+
+    progress_data = []
+
+    # Database returns newest first.
+    # Reverse it so the chart moves from old → new.
+    for index, interview in enumerate(
+        reversed(interviews),
+        start=1
+    ):
+
+        progress_data.append({
+            "label": f"Interview {index}",
+            "score": round(interview["score"], 1)
+        })
+
+
+    # ======================================================
+    # WEAK AREAS
+    # ======================================================
+
+    weak_areas = []
+
+    if average_score < 50:
+        weak_areas.append(
+            "Overall interview performance needs improvement."
+        )
+
+    if total_interviews > 0:
+
+        incomplete_interviews = sum(
+            1
+            for interview in interviews
+            if interview["answered_questions"]
+            < interview["total_questions"]
+        )
+
+        if incomplete_interviews > 0:
+            weak_areas.append(
+                "Some questions were left unanswered."
+            )
+
+    if not weak_areas:
+
+        if total_interviews == 0:
+            weak_areas.append(
+                "Complete your first interview to identify weak areas."
+            )
+        else:
+            weak_areas.append(
+                "Continue practicing to identify more specific weak areas."
+            )
+
+
+    # ======================================================
+    # RECOMMENDATIONS
+    # ======================================================
+
+    recommendations = []
+
+    if total_interviews == 0:
+
+        recommendations = [
+            "Complete your first mock interview.",
+            "Try both technical and HR interviews.",
+            "Practice regularly to build consistency."
+        ]
+
+    else:
+
+        if average_score < 50:
+
+            recommendations.append(
+                "Review the core concepts related to your selected job roles."
+            )
+
+        elif average_score < 70:
+
+            recommendations.append(
+                "Focus on improving answer depth, relevance and clarity."
+            )
+
+        else:
+
+            recommendations.append(
+                "Maintain your performance and practice more challenging questions."
+            )
+
+        recommendations.append(
+            "Use practical examples when explaining technical concepts."
+        )
+
+        recommendations.append(
+            "Complete multiple interview sessions to track long-term progress."
+        )
+
+
+    # ======================================================
+    # RENDER DASHBOARD
+    # ======================================================
+
+    return render_template(
+        "dashboard.html",
+
+        total_interviews=total_interviews,
+
+        average_score=average_score,
+
+        best_score=best_score,
+
+        total_questions=total_questions,
+
+        recent_interviews=recent_interviews,
+
+        progress_data=progress_data,
+
+        weak_areas=weak_areas,
+
+        recommendations=recommendations
+    )

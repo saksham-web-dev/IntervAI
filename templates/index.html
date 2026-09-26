@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>IntervAI - AI Interview Simulator</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script>
+        (function () {
+            if (localStorage.getItem("intervai-theme") === "dark") {
+                document.documentElement.classList.add("dark-mode");
+            }
+        })();
+    </script>
+
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="/" class="brand" aria-label="IntervAI Home">
+            <img src="{{ url_for('static', filename='images/intervai-icon.png') }}" alt="IntervAI" class="brand-icon">
+            <span class="brand-name">Interv<span>AI</span></span>
+        </a>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="#">About</a>
+            <a href="#">How It Works</a>
+        </div>
+    
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+            <span id="themeIcon">🌙</span>
+            <span id="themeText">Dark</span>
+        </button>
+
+    </nav>
+
+
+    <main class="hero">
+
+        <div class="hero-content">
+
+            <div class="badge">
+                🤖 AI-Powered Interview Practice
+            </div>
+
+            <h1>
+                Prepare Smarter.<br>
+                <span>Interview Better.</span>
+            </h1>
+
+            <p>
+                Practice realistic technical and HR interviews with IntervAI.
+                Get AI-powered feedback, performance scores, and personalized
+                recommendations to improve your interview skills.
+            </p>
+
+            <div class="hero-buttons">
+                <a href="/setup" class="primary-btn">
+                    Start Interview →
+                </a>
+
+                <a href="#" class="secondary-btn">
+                    Learn More
+                </a>
+            </div>
+
+        </div>
+
+
+        <div class="hero-card">
+
+            <div class="card-header">
+                <span>IntervAI</span>
+                <span class="status">● Ready</span>
+            </div>
+
+            <div class="question-box">
+
+                <p class="question-label">INTERVIEW QUESTION</p>
+
+                <h3>
+                    Tell me about yourself and your
+                    experience with Python.
+                </h3>
+
+                <div class="answer-placeholder">
+                    Your answer will be analyzed by AI...
+                </div>
+
+            </div>
+
+            <div class="score-preview">
+
+                <div>
+                    <small>AI Evaluation</small>
+                    <strong>Waiting...</strong>
+                </div>
+
+                <div class="ai-icon">
+                    ✨
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <section class="features">
+
+        <h2>Everything You Need to Prepare</h2>
+
+        <div class="feature-grid">
+
+            <div class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <h3>Role-Based Questions</h3>
+                <p>
+                    Practice questions based on your selected job role.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🧠</div>
+                <h3>AI Evaluation</h3>
+                <p>
+                    Get your answers analyzed using AI and NLP techniques.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Performance Analysis</h3>
+                <p>
+                    Understand your strengths, weaknesses and progress.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>
