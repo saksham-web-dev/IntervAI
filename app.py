@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, session, redirect, url_for
+from flask import Flask, flash, render_template, request, session, redirect, url_for
 import random
 import re
 import os
@@ -9,7 +9,13 @@ from sklearn.metrics.pairwise import cosine_similarity
 from services.evaluator import evaluate_answer as evaluate_nlp_answer
 from services.feedback import generate_feedback
 from services.recommendation import generate_recommendations
-from models.database import save_interview
+from models.database import (
+    save_interview,
+    save_interview_answer,
+    get_all_interviews,
+    get_interview_with_answers,
+    get_interview_statistics
+)
 from routes.dashboard import dashboard_bp
 
 app = Flask(__name__)
@@ -1000,18 +1006,11 @@ def evaluate_answer(question, answer):
     """
 
     answer = answer.strip()
-
-    # -----------------------------
-    # BASIC ANSWER INFORMATION
-    # -----------------------------
     answer_lower = answer.lower()
 
     words = re.findall(r"\b\w+\b", answer_lower)
     word_count = len(words)
 
-    # -----------------------------
-    # KEYWORD EVALUATION
-    # -----------------------------
     keywords = QUESTION_KEYWORDS.get(question, [])
 
     matched_keywords = [
@@ -1020,15 +1019,12 @@ def evaluate_answer(question, answer):
     ]
 
     if keywords:
-        keyword_score = (len(matched_keywords) / len(keywords)) * 30
+        keyword_score = (
+            len(matched_keywords) / len(keywords)
+        ) * 30
     else:
         keyword_score = 0
 
-    # -----------------------------
-    # NLP SEMANTIC RELEVANCE
-    # -----------------------------
-    # Question + important concepts are used
-    # as the reference text.
     reference_text = question + " " + " ".join(keywords)
 
     if answer:
@@ -1052,9 +1048,6 @@ def evaluate_answer(question, answer):
         similarity = 0
         relevance_score = 0
 
-    # -----------------------------
-    # ANSWER LENGTH SCORE
-    # -----------------------------
     if word_count >= 80:
         length_score = 10
     elif word_count >= 50:
@@ -1068,9 +1061,6 @@ def evaluate_answer(question, answer):
     else:
         length_score = 0
 
-    # -----------------------------
-    # COMPLETENESS SCORE
-    # -----------------------------
     sentences = re.split(r"[.!?]+", answer)
     sentences = [s.strip() for s in sentences if s.strip()]
 
@@ -1085,9 +1075,6 @@ def evaluate_answer(question, answer):
     else:
         completeness_score = 0
 
-    # -----------------------------
-    # FINAL SCORE
-    # -----------------------------
     final_score = (
         relevance_score
         + keyword_score
@@ -1108,6 +1095,99 @@ def evaluate_answer(question, answer):
         "keyword_score": round(keyword_score, 2),
         "length_score": length_score,
         "completeness_score": completeness_score
+    }
+
+
+def generate_answer_feedback(evaluation):
+    score = evaluation.get("score", 0)
+    word_count = evaluation.get("word_count", 0)
+    similarity = evaluation.get("similarity", 0)
+    keyword_coverage = evaluation.get("keyword_coverage", 0)
+
+    strengths = []
+    weaknesses = []
+    recommendations = []
+
+    if score >= 80:
+        strengths.append(
+            "Your answer received a strong evaluation score."
+        )
+    elif score >= 50:
+        strengths.append(
+            "Your answer demonstrates some relevant understanding."
+        )
+        weaknesses.append(
+            "Some parts of the answer could be more complete."
+        )
+    else:
+        weaknesses.append(
+            "Your answer needs more relevant detail and clarity."
+        )
+
+    if word_count >= 40:
+        strengths.append(
+            "You provided a reasonably detailed response."
+        )
+    elif word_count >= 15:
+        weaknesses.append(
+            "Your answer could use more supporting detail."
+        )
+        recommendations.append(
+            "Add a brief explanation or example to support your main point."
+        )
+    else:
+        weaknesses.append(
+            "Your answer is quite short."
+        )
+        recommendations.append(
+            "Expand your answer with a definition, explanation, and example."
+        )
+
+    if keyword_coverage >= 70:
+        strengths.append(
+            "You covered many of the expected keywords."
+        )
+    elif keyword_coverage >= 40:
+        weaknesses.append(
+            "Some expected concepts or keywords were missing."
+        )
+        recommendations.append(
+            "Review the key concepts related to the question and include them naturally."
+        )
+    else:
+        weaknesses.append(
+            "Your answer covered relatively few expected keywords."
+        )
+        recommendations.append(
+            "Identify the main concepts the question is testing before answering."
+        )
+
+    if similarity >= 70:
+        strengths.append(
+            "Your response is closely aligned with the question."
+        )
+    elif similarity < 30:
+        weaknesses.append(
+            "Your response differs noticeably from the expected content."
+        )
+        recommendations.append(
+            "Keep your answer focused on the specific question being asked."
+        )
+
+    if not recommendations:
+        recommendations.append(
+            "Keep practicing concise, structured answers and use a relevant example."
+        )
+
+    return {
+        "strengths": " ".join(strengths),
+        "weaknesses": " ".join(weaknesses),
+        "recommendations": " ".join(recommendations),
+        "feedback": (
+            f"Score: {score}/100. "
+            f"Keyword coverage: {keyword_coverage}%. "
+            "Use the notes below to refine your next response."
+        )
     }
 
 # ==========================================================
@@ -1316,20 +1396,24 @@ def interview_question():
 # SUBMIT ANSWER
 # ==========================================================
 
-@app.route(
-    "/submit_answer",
-    methods=["POST"]
-)
+@app.route("/submit_answer", methods=["POST"])
 def submit_answer():
 
     answer = request.form.get("answer", "").strip()
 
-    if "answers" not in session:
+    if not answer:
+        flash(
+            "Please enter an answer before continuing.",
+            "warning"
+        )
+        return redirect(url_for("interview_question"))
+
+    if "answers" not in session or "questions" not in session:
         return "Interview session expired."
 
     session["answers"].append(answer)
 
-    current = session["current_question"]
+    current = session.get("current_question", 0)
     questions = session["questions"]
 
     current += 1
@@ -1339,14 +1423,18 @@ def submit_answer():
         return redirect(url_for("interview_question"))
 
     answers = session["answers"]
+
     total_questions = len(questions)
-    answered_questions = sum(1 for item in answers if item.strip())
+    answered_questions = sum(
+        1 for item in answers if item.strip()
+    )
 
     evaluations = []
     total_score = 0
 
-    # Evaluate every answer with the NLP evaluation service.
+    # Evaluate every answer.
     for question, user_answer in zip(questions, answers):
+
         keywords = QUESTION_KEYWORDS.get(question, [])
 
         evaluation = evaluate_nlp_answer(
@@ -1355,26 +1443,55 @@ def submit_answer():
             keywords
         )
 
+        evaluation["question"] = question
+        evaluation["answer"] = user_answer
+
+        matched = evaluation.get("matched_count", 0)
+        total = evaluation.get("total_keywords", 0)
+
+        evaluation["keyword_coverage"] = (
+            round((matched / total) * 100, 2)
+            if total else 0
+        )
+
+        # Convert similarity to percentage if service returns 0–1.
+        similarity = evaluation.get("similarity", 0)
+        if 0 <= similarity <= 1:
+            similarity = similarity * 100
+
+        evaluation["similarity"] = round(similarity, 2)
+
+        feedback_data = generate_answer_feedback(evaluation)
+        evaluation.update(feedback_data)
+
         evaluations.append(evaluation)
         total_score += evaluation.get("score", 0)
 
+    # Calculate overall performance.
     if evaluations:
-        overall_score = round(total_score / len(evaluations))
+
+        overall_score = round(
+            total_score / len(evaluations)
+        )
 
         average_relevance = sum(
-            item.get("similarity", 0) for item in evaluations
+            item.get("similarity", 0)
+            for item in evaluations
         ) / len(evaluations)
 
         average_keyword_coverage = sum(
-            item.get("keyword_coverage", 0) for item in evaluations
+            item.get("keyword_coverage", 0)
+            for item in evaluations
         ) / len(evaluations)
 
         average_word_count = sum(
-            item.get("word_count", 0) for item in evaluations
+            item.get("word_count", 0)
+            for item in evaluations
         ) / len(evaluations)
 
         average_completeness = sum(
-            item.get("completeness_score", 0) for item in evaluations
+            item.get("completeness_score", 0)
+            for item in evaluations
         ) / len(evaluations)
 
         if overall_score >= 85:
@@ -1392,13 +1509,14 @@ def submit_answer():
             "score": overall_score,
             "performance": performance,
             "similarity": round(average_relevance, 2),
-            "keyword_coverage": round(average_keyword_coverage, 2),
+            "keyword_coverage": round(
+                average_keyword_coverage, 2
+            ),
             "word_count": round(average_word_count, 1),
-            "completeness_score": round(average_completeness, 2)
+            "completeness_score": round(
+                average_completeness, 2
+            )
         }
-
-        feedback_result = generate_feedback(overall_evaluation)
-        recommendations = generate_recommendations(overall_evaluation)
 
     else:
         overall_score = 0
@@ -1412,55 +1530,107 @@ def submit_answer():
             "completeness_score": 0
         }
 
-        feedback_result = generate_feedback(overall_evaluation)
-        recommendations = generate_recommendations(overall_evaluation)
+    # Overall feedback and recommendations.
+    feedback_result = generate_feedback(overall_evaluation)
+    recommendations = generate_recommendations(
+        overall_evaluation
+    )
 
-    # Strengths and weaknesses are derived from the actual metrics.
+    # Strengths and weaknesses.
     strengths = []
     weaknesses = []
 
     if answered_questions == total_questions and total_questions > 0:
-        strengths.append("You attempted all interview questions.")
+        strengths.append(
+            "You attempted all interview questions."
+        )
 
     if overall_evaluation["similarity"] >= 70:
-        strengths.append("Your answers stayed closely related to the questions.")
+        strengths.append(
+            "Your answers stayed closely related to the questions."
+        )
 
     if overall_evaluation["keyword_coverage"] >= 70:
-        strengths.append("You covered many of the important concepts expected in the answers.")
+        strengths.append(
+            "You covered many of the important concepts expected in the answers."
+        )
 
     if overall_evaluation["completeness_score"] >= 15:
-        strengths.append("Your answers contained enough detail to explain the topics clearly.")
+        strengths.append(
+            "Your answers contained enough detail to explain the topics clearly."
+        )
 
     if not strengths:
-        strengths.append("You completed the interview and received measurable feedback for further practice.")
+        strengths.append(
+            "You completed the interview and received measurable feedback for further practice."
+        )
 
     if overall_evaluation["similarity"] < 50:
-        weaknesses.append("Improve relevance by answering the exact question before adding extra details.")
+        weaknesses.append(
+            "Improve relevance by answering the exact question before adding extra details."
+        )
 
     if overall_evaluation["keyword_coverage"] < 50:
-        weaknesses.append("Include more important concepts and technical terms in your answers.")
+        weaknesses.append(
+            "Include more important concepts and technical terms in your answers."
+        )
 
     if overall_evaluation["completeness_score"] < 10:
-        weaknesses.append("Give more complete explanations with a clear example where appropriate.")
+        weaknesses.append(
+            "Give more complete explanations with a clear example where appropriate."
+        )
 
     if overall_evaluation["word_count"] < 30:
-        weaknesses.append("Your answers were relatively short; add useful explanation instead of one-line responses.")
+        weaknesses.append(
+            "Your answers were relatively short; add useful explanation instead of one-line responses."
+        )
 
     if not weaknesses:
-        weaknesses.append("No major weakness was detected by the current evaluation metrics.")
+        weaknesses.append(
+            "No major weakness was detected by the current evaluation metrics."
+        )
 
-    # Save completed interview to the database exactly once.
-    save_interview(
+    # Save completed interview.
+    interview_id = save_interview(
         role=session.get("role", "Unknown"),
-        interview_type=session.get("interview_type", "Unknown"),
+        interview_type=session.get(
+            "interview_type", "Unknown"
+        ),
         difficulty=session.get("difficulty", "Unknown"),
         total_questions=total_questions,
         answered_questions=answered_questions,
         score=overall_score,
-        performance=overall_evaluation.get("performance", "Unknown")
+        performance=overall_evaluation.get(
+            "performance", "Unknown"
+        )
     )
 
-    # Store the result in session so the result page is a normal GET request.
+    # Save each question's answer and evaluation.
+    for index, item in enumerate(evaluations, start=1):
+
+        save_interview_answer(
+            interview_id=interview_id,
+            question_number=index,
+            question=item.get("question", ""),
+            answer=item.get("answer", ""),
+            score=item.get("score", 0),
+            performance=overall_evaluation.get(
+                "performance", ""
+            ),
+            feedback=item.get("feedback", ""),
+            strengths=item.get("strengths", ""),
+            weaknesses=item.get("weaknesses", ""),
+            recommendations=item.get(
+                "recommendations", ""
+            ),
+            word_count=item.get("word_count", 0),
+            similarity=item.get("similarity", 0),
+            keyword_coverage=item.get(
+                "keyword_coverage", 0
+            )
+        )
+
+    # Store result in session.
     session["interview_result"] = {
         "total": total_questions,
         "answered": answered_questions,

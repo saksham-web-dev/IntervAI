@@ -2,7 +2,8 @@ from flask import Blueprint, render_template
 
 from models.database import (
     get_all_interviews,
-    get_interview_statistics
+    get_interview_statistics,
+    get_interview_with_answers
 )
 
 
@@ -13,36 +14,39 @@ dashboard_bp = Blueprint(
 )
 
 
+# ======================================================
+# DASHBOARD
+# ======================================================
+
 @dashboard_bp.route("/dashboard")
 def dashboard():
 
-    # ======================================================
+    # ==================================================
     # GET DATA FROM DATABASE
-    # ======================================================
+    # ==================================================
 
     interviews = get_all_interviews()
     statistics = get_interview_statistics()
 
-
-    # ======================================================
+    # ==================================================
     # BASIC STATISTICS
-    # ======================================================
+    # ==================================================
 
     total_interviews = statistics["total_interviews"]
     average_score = round(statistics["average_score"], 1)
     best_score = round(statistics["best_score"], 1)
     total_questions = statistics["total_questions"]
 
-
-    # ======================================================
+    # ==================================================
     # RECENT INTERVIEWS
-    # ======================================================
+    # ==================================================
 
     recent_interviews = []
 
     for interview in interviews[:10]:
 
         recent_interviews.append({
+            "id": interview["id"],
             "role": interview["role"],
             "interview_type": interview["interview_type"],
             "difficulty": interview["difficulty"],
@@ -53,15 +57,15 @@ def dashboard():
             "date": interview["created_at"]
         })
 
-
-    # ======================================================
+    # ==================================================
     # PROGRESS DATA
-    # ======================================================
+    # ==================================================
 
     progress_data = []
 
     # Database returns newest first.
     # Reverse it so the chart moves from old → new.
+
     for index, interview in enumerate(
         reversed(interviews),
         start=1
@@ -72,10 +76,9 @@ def dashboard():
             "score": round(interview["score"], 1)
         })
 
-
-    # ======================================================
+    # ==================================================
     # WEAK AREAS
-    # ======================================================
+    # ==================================================
 
     weak_areas = []
 
@@ -109,10 +112,9 @@ def dashboard():
                 "Continue practicing to identify more specific weak areas."
             )
 
-
-    # ======================================================
+    # ==================================================
     # RECOMMENDATIONS
-    # ======================================================
+    # ==================================================
 
     recommendations = []
 
@@ -152,27 +154,46 @@ def dashboard():
             "Complete multiple interview sessions to track long-term progress."
         )
 
-
-    # ======================================================
+    # ==================================================
     # RENDER DASHBOARD
-    # ======================================================
+    # ==================================================
 
     return render_template(
         "dashboard.html",
-
         total_interviews=total_interviews,
-
         average_score=average_score,
-
         best_score=best_score,
-
         total_questions=total_questions,
-
         recent_interviews=recent_interviews,
-
         progress_data=progress_data,
-
         weak_areas=weak_areas,
-
         recommendations=recommendations
+    )
+
+
+# ======================================================
+# INTERVIEW HISTORY
+# ======================================================
+
+@dashboard_bp.route("/history")
+def interview_history():
+
+    interviews = get_all_interviews()
+
+    return render_template(
+        "history.html",
+        interviews=interviews
+    )
+
+@dashboard_bp.route("/history/<int:interview_id>")
+def interview_detail(interview_id):
+    interview, answers = get_interview_with_answers(interview_id)
+
+    if interview is None:
+        return "Interview not found.", 404
+
+    return render_template(
+        "interview_detail.html",
+        interview=interview,
+        answers=answers
     )

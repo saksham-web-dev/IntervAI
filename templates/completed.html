@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -84,6 +83,43 @@
 
         </div>
 
+        <!-- EVALUATION BREAKDOWN -->
+<div class="feedback-box">
+    <h2>Performance Breakdown</h2>
+
+    <div class="metric-row">
+        <div>
+            <strong>Answer Relevance</strong>
+            <span>How closely your answers matched the questions</span>
+        </div>
+        <strong>{{ overall_evaluation.similarity }}%</strong>
+    </div>
+
+    <div class="metric-row">
+        <div>
+            <strong>Keyword Coverage</strong>
+            <span>Important concepts included in your answers</span>
+        </div>
+        <strong>{{ overall_evaluation.keyword_coverage }}%</strong>
+    </div>
+
+    <div class="metric-row">
+        <div>
+            <strong>Completeness</strong>
+            <span>Average completeness score (out of 20)</span>
+        </div>
+        <strong>{{ overall_evaluation.completeness_score }}/20</strong>
+    </div>
+
+    <div class="metric-row">
+        <div>
+            <strong>Average Answer Length</strong>
+            <span>Average number of words per answer</span>
+        </div>
+        <strong>{{ overall_evaluation.word_count }} words</strong>
+    </div>
+</div>
+
         <!-- FEEDBACK -->
         <div class="feedback-box">
 
@@ -116,6 +152,51 @@
                     <li>{{ weakness }}</li>
                 {% endfor %}
             </ul>
+
+        </div>
+        
+        
+        <!-- INDIVIDUAL QUESTION ANALYSIS -->
+        <div class="feedback-box question-analysis">
+
+            <h2>Individual Question Analysis</h2>
+            <p>Review each answer and its evaluation.</p>
+
+            {% for item in evaluations %}
+                <div class="question-result">
+
+                    <h3>Question {{ loop.index }}</h3>
+
+                    <p>
+                        <strong>Question:</strong>
+                        {{ item.question }}
+                    </p>
+
+                    <div class="question-score">
+                        <strong>Score: {{ item.score }}/100</strong>
+                    </div>
+
+                    <p><strong>Your Answer:</strong></p>
+                    <p>
+                        {{ item.answer if item.answer else "No answer provided." }}
+                    </p>
+
+                    <p>
+                        <strong>Matched Keywords:</strong>
+                        {% if item.matched_keywords %}
+                            {{ item.matched_keywords | join(", ") }}
+                        {% else %}
+                            None
+                        {% endif %}
+                    </p>
+
+                    <p>
+                        <strong>Keyword Match:</strong>
+                        {{ item.matched_count }}/{{ item.total_keywords }}
+                    </p>
+
+                </div>
+            {% endfor %}
 
         </div>
 

@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interview Details | IntervAI</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            margin: 0;
+            padding: 30px 16px;
+            background: #0b1020;
+            color: #f3f4f6;
+            font-family: Arial, sans-serif;
+        }
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+        .topbar, .actions, .metrics {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .card {
+            background: #151d32;
+            border: 1px solid #29344d;
+            border-radius: 14px;
+            padding: 22px;
+            margin: 18px 0;
+        }
+        h1, h2, h3 { margin-top: 0; }
+        .muted { color: #aab4c8; }
+        .metrics { justify-content: flex-start; }
+        .metric {
+            background: #0e172a;
+            border: 1px solid #29344d;
+            padding: 14px 18px;
+            border-radius: 10px;
+            min-width: 130px;
+        }
+        .metric strong {
+            display: block;
+            font-size: 24px;
+            margin-top: 6px;
+        }
+        .answer {
+            white-space: pre-wrap;
+            line-height: 1.65;
+            color: #e1e7f0;
+        }
+        .feedback-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+        }
+        .feedback-box {
+            background: #0e172a;
+            border: 1px solid #29344d;
+            border-radius: 10px;
+            padding: 16px;
+            line-height: 1.6;
+        }
+        .feedback-box h3 { font-size: 16px; }
+        .strength { border-left: 4px solid #22c55e; }
+        .weakness { border-left: 4px solid #f59e0b; }
+        .recommendation { border-left: 4px solid #60a5fa; }
+        .button {
+            display: inline-block;
+            text-decoration: none;
+            padding: 11px 16px;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            font-weight: bold;
+        }
+        .secondary { background: #29344d; }
+        .tag {
+            display: inline-block;
+            background: #25324b;
+            padding: 6px 10px;
+            border-radius: 20px;
+            margin: 4px 5px 4px 0;
+            color: #dbeafe;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="topbar">
+        <div>
+            <h1>Interview Details</h1>
+            <p class="muted">Review your interview and individual answers.</p>
+        </div>
+        <div class="actions">
+            <a class="button secondary"
+               href="{{ url_for('dashboard_bp.interview_history') }}">
+                Back to History
+            </a>
+            <a class="button"
+               href="{{ url_for('interview_setup') }}">
+                New Interview
+            </a>
+        </div>
+    </div>
+
+    <section class="card">
+        <h2>{{ interview.role }}</h2>
+        <p class="muted">
+            {{ interview.interview_type }} ·
+            {{ interview.difficulty }}
+        </p>
+        <div class="metrics">
+            <div class="metric">
+                <span class="muted">Overall Score</span>
+                <strong>{{ interview.score }}/10</strong>
+            </div>
+            <div class="metric">
+                <span class="muted">Performance</span>
+                <strong>{{ interview.performance }}</strong>
+            </div>
+            <div class="metric">
+                <span class="muted">Answered</span>
+                <strong>
+                    {{ interview.answered_questions }}/
+                    {{ interview.total_questions }}
+                </strong>
+            </div>
+        </div>
+        <p class="muted">
+            Date: {{ interview.created_at }}
+        </p>
+    </section>
+
+    <h2>Question-by-Question Analysis</h2>
+
+    {% if answers %}
+        {% for answer in answers %}
+        <section class="card">
+            <h2>Question {{ answer.question_number }}</h2>
+            <p><strong>Question:</strong></p>
+            <p class="answer">{{ answer.question }}</p>
+
+            <divider></divider>
+
+            <p><strong>Your Answer:</strong></p>
+            <p class="answer">
+                {% if answer.answer %}
+                    {{ answer.answer }}
+                {% else %}
+                    No answer recorded.
+                {% endif %}
+            </p>
+
+            <div class="metrics">
+                <span class="tag">Score: {{ answer.score }}/10</span>
+                <span class="tag">
+                    Word count: {{ answer.word_count }}
+                </span>
+                <span class="tag">
+                    Keyword coverage: {{ answer.keyword_coverage }}%
+                </span>
+                <span class="tag">
+                    Similarity: {{ answer.similarity }}
+                </span>
+            </div>
+
+            <h3 style="margin-top:24px;">Answer Feedback</h3>
+            <div class="feedback-grid">
+                <div class="feedback-box strength">
+                    <h3>Strengths</h3>
+                    <p>
+                        {{ answer.strengths or
+                           "No strengths recorded for this answer." }}
+                    </p>
+                </div>
+                <div class="feedback-box weakness">
+                    <h3>Weaknesses</h3>
+                    <p>
+                        {{ answer.weaknesses or
+                           "No weaknesses recorded for this answer." }}
+                    </p>
+                </div>
+                <div class="feedback-box recommendation">
+                    <h3>Recommendations</h3>
+                    <p>
+                        {{ answer.recommendations or
+                           "No recommendations recorded for this answer." }}
+                    </p>
+                </div>
+            </div>
+
+            {% if answer.feedback %}
+            <div class="feedback-box" style="margin-top:12px;">
+                <h3>Evaluation Summary</h3>
+                <p>{{ answer.feedback }}</p>
+            </div>
+            {% endif %}
+        </section>
+        {% endfor %}
+    {% else %}
+        <section class="card">
+            <p>No individual answer records were found for this interview.</p>
+            <p class="muted">
+                Older interviews may not have saved question-level data.
+                Complete a new interview to see the detailed analysis.
+            </p>
+        </section>
+    {% endif %}
+
+    <div class="actions">
+        <a class="button secondary"
+           href="{{ url_for('dashboard_bp.interview_history') }}">
+            Back to History
+        </a>
+        <a class="button"
+           href="{{ url_for('interview_setup') }}">
+            Practice Again
+        </a>
+    </div>
+</div>
+</body>
+</html>
