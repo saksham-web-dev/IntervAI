@@ -1,15 +1,16 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Interview History | IntervAI</title>
 
     <script>
         (function () {
-            const savedTheme = localStorage.getItem("intervai-theme");
-            if (savedTheme === "dark") {
+            const theme = localStorage.getItem("intervai-theme");
+
+            if (theme === "dark") {
                 document.documentElement.classList.add("dark-mode");
             }
         })();
@@ -19,257 +20,774 @@
           href="{{ url_for('static', filename='css/style.css') }}">
 
     <style>
-        .history-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 40px 20px;
+        :root {
+            --history-radius: 18px;
+            --history-shadow: 0 8px 28px rgba(20, 43, 74, 0.055);
+            --history-accent-soft: rgba(37, 99, 166, 0.09);
         }
 
-        .history-header {
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        .history-container {
+            width: min(1240px, 100%);
+            margin: 0 auto;
+            padding: 28px 26px 55px;
+        }
+
+        /* TOP BAR */
+
+        .topbar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 20px;
-            flex-wrap: wrap;
-            margin-bottom: 30px;
+            gap: 18px;
+            padding-bottom: 22px;
+            margin-bottom: 34px;
+            border-bottom: 1px solid var(--border);
         }
 
-        .history-header h1 {
-            margin-bottom: 8px;
-        }
-
-        .history-header p {
-            color: var(--muted);
-        }
-
-        .history-actions {
+        .brand {
             display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .history-button {
-            display: inline-block;
-            padding: 11px 17px;
-            border-radius: 10px;
+            align-items: center;
+            gap: 11px;
             text-decoration: none;
-            font-weight: 600;
-            border: 1px solid var(--border-strong);
-            background: var(--surface);
             color: var(--text);
-            transition: opacity 0.2s ease, transform 0.2s ease;
+            font-size: 25px;
+            font-weight: 850;
+            letter-spacing: -1px;
+            transition: transform .2s ease;
         }
 
-        .history-button:hover {
-            opacity: 0.88;
+        .brand:hover {
             transform: translateY(-1px);
         }
 
-        .history-button.primary {
-            background: var(--primary);
-            color: white;
+        .brand-icon {
+            width: 47px;
+            height: 47px;
+            object-fit: contain;
+            border-radius: 0;
+            filter: drop-shadow(0 6px 14px rgba(108, 92, 231, .28));
+        }
+
+        .brand-name span {
+            background: linear-gradient(100deg, #6c5ce7, #8b5cf6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .theme-toggle,
+        .nav-button {
+            min-height: 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 15px;
+            border: 1px solid var(--border-strong);
+            border-radius: 11px;
+            background: var(--surface);
+            color: var(--text);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform .2s ease,
+                        border-color .2s ease,
+                        background .2s ease;
+        }
+
+        .theme-toggle:hover,
+        .nav-button:hover {
+            transform: translateY(-1px);
             border-color: var(--primary);
         }
 
-        .history-card {
-            padding: 24px;
-            border-radius: 16px;
-            background: var(--surface);
-            color: var(--text);
-            border: 1px solid var(--border);
-            overflow-x: auto;
+        .nav-button.primary {
+            color: white;
+            background: var(--primary);
+            border-color: var(--primary);
         }
 
-        .history-card h2 {
-            margin-top: 0;
-            margin-bottom: 20px;
+        /* PAGE HEADER */
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 27px;
         }
 
-        .history-table {
-            width: 100%;
-            border-collapse: collapse;
-            text-align: left;
-            min-width: 850px;
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            margin-bottom: 11px;
         }
 
-        .history-table th,
-        .history-table td {
-            padding: 16px 12px;
-            border-bottom: 1px solid var(--border);
-            vertical-align: middle;
+        .eyebrow-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #22a06b;
         }
 
-        .history-table th {
+        .page-header h1 {
+            margin: 0 0 9px;
+            font-size: clamp(25px, 3vw, 34px);
+            line-height: 1.2;
+            letter-spacing: -1.1px;
+        }
+
+        .page-header p {
+            margin: 0;
             color: var(--muted);
-            font-size: 13px;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .history-table td {
             font-size: 14px;
+            line-height: 1.7;
         }
 
-        .history-table tbody tr:hover {
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        /* HISTORY CARD */
+
+        .history-card {
+            border: 1px solid var(--border);
+            border-radius: var(--history-radius);
+            background: var(--surface);
+            box-shadow: var(--history-shadow);
+            overflow: hidden;
+        }
+
+        .history-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 22px 23px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .history-card-header h2 {
+            margin: 0;
+            font-size: 16px;
+            letter-spacing: -.3px;
+        }
+
+        .history-card-header p {
+            margin: 5px 0 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .count-badge {
+            padding: 7px 11px;
+            border-radius: 8px;
+            background: var(--history-accent-soft);
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        /* INTERVIEW ITEM */
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .history-item {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 25px;
+            padding: 23px;
+            border-bottom: 1px solid var(--border);
+            transition: background .2s ease;
+        }
+
+        .history-item:hover {
             background: var(--surface-soft);
         }
 
-        .history-table tr:last-child td {
+        .history-item:last-child {
             border-bottom: none;
         }
 
-        .role-name {
+        .history-main {
+            min-width: 0;
+        }
+
+        .role-title {
+            margin: 0 0 11px;
+            font-size: 16px;
+            font-weight: 800;
+            line-height: 1.4;
+            text-transform: capitalize;
+        }
+
+        .meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            align-items: center;
+        }
+
+        .meta-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 10px;
+            border-radius: 8px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 11px;
             font-weight: 700;
             text-transform: capitalize;
         }
 
-        .score-value {
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--primary);
-            white-space: nowrap;
+        .date-text {
+            color: var(--muted);
+            font-size: 11px;
         }
 
-        .performance-badge {
-            display: inline-block;
-            padding: 6px 10px;
-            border-radius: 20px;
-            background: var(--surface-soft);
-            border: 1px solid var(--border);
-            font-size: 12px;
-            font-weight: 700;
-            white-space: nowrap;
+        .progress-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 17px;
         }
+
+        .info-block {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .info-label {
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+
+        .info-value {
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 750;
+        }
+
+        /* SCORE */
+
+        .history-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-shrink: 0;
+        }
+
+        .score-area {
+            text-align: right;
+            min-width: 100px;
+        }
+
+        .score-value {
+            color: var(--primary);
+            font-size: 27px;
+            line-height: 1;
+            font-weight: 850;
+            letter-spacing: -1px;
+        }
+
+        .score-value span {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0;
+        }
+
+        .performance {
+            margin-top: 7px;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: capitalize;
+        }
+
+        .report-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 40px;
+            padding: 9px 14px;
+            border-radius: 10px;
+            background: var(--primary);
+            border: 1px solid var(--primary);
+            color: white;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 800;
+            transition: transform .2s ease,
+                        opacity .2s ease;
+        }
+
+        .report-button:hover {
+            transform: translateY(-1px);
+            opacity: .92;
+        }
+
+        /* EMPTY STATE */
 
         .empty-state {
+            padding: 65px 25px;
             text-align: center;
-            padding: 55px 20px;
-            color: var(--muted);
+        }
+
+        .empty-icon {
+            width: 62px;
+            height: 62px;
+            margin: 0 auto 18px;
+            display: grid;
+            place-items: center;
+            border-radius: 18px;
+            background: var(--history-accent-soft);
+            font-size: 26px;
         }
 
         .empty-state h2 {
-            color: var(--text);
+            margin: 0 0 9px;
+            font-size: 18px;
         }
 
         .empty-state p {
-            margin-bottom: 24px;
+            max-width: 470px;
+            margin: 0 auto 22px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
         }
 
-        .action-cell {
-            white-space: nowrap;
+        /* FOOTER */
+
+        .history-footer {
+            margin-top: 28px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 11px;
         }
 
-        @media (max-width: 600px) {
+        /* DARK MODE */
+
+        html.dark-mode .history-card {
+            box-shadow: 0 8px 28px rgba(0, 0, 0, .12);
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 760px) {
+            .history-item {
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+
+            .history-right {
+                justify-content: space-between;
+                width: 100%;
+            }
+
+            .score-area {
+                text-align: left;
+            }
+        }
+
+        @media (max-width: 620px) {
+
             .history-container {
-                padding: 25px 15px;
+                padding: 17px 14px 35px;
             }
 
-            .history-card {
-                padding: 16px;
+            .topbar {
+                margin-bottom: 25px;
+                padding-bottom: 16px;
             }
 
-            .history-header {
+            .brand {
+                font-size: 21px;
+                gap: 8px;
+            }
+
+            .brand-icon {
+                width: 39px;
+                height: 39px;
+            }
+
+            .theme-toggle {
+                padding: 9px 11px;
+                font-size: 12px;
+            }
+
+            .page-header {
                 align-items: flex-start;
+                margin-bottom: 21px;
+            }
+
+            .header-actions {
+                width: 100%;
+            }
+
+            .header-actions .nav-button {
+                flex: 1;
+            }
+
+            .history-card-header {
+                padding: 18px;
+            }
+
+            .history-item {
+                padding: 18px;
+            }
+
+            .history-right {
+                gap: 12px;
+            }
+
+            .report-button {
+                flex: 1;
+            }
+        }
+
+        @media (max-width: 390px) {
+
+            .history-card-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .history-right {
+                align-items: flex-end;
+            }
+
+            .score-value {
+                font-size: 23px;
+            }
+
+            .meta-pill {
+                padding: 5px 8px;
             }
         }
     </style>
 </head>
 
 <body>
+
 <div class="history-container">
 
-    <header class="history-header">
-        <div>
-            <h1>📚 Interview History</h1>
-            <p>Review your previous practice sessions and track your progress.</p>
+    <!-- TOP BAR -->
+    <nav class="topbar">
+
+        <a href="/" class="brand" aria-label="IntervAI Home">
+
+            <img
+                src="{{ url_for('static', filename='images/intervai-icon.png') }}"
+                alt="IntervAI Logo"
+                class="brand-icon"
+            >
+
+            <span class="brand-name">
+                Interv<span>AI</span>
+            </span>
+
+        </a>
+
+        <div class="topbar-actions">
+
+            <button
+                id="themeToggle"
+                class="theme-toggle"
+                type="button"
+                aria-label="Toggle color theme"
+            >
+                <span id="themeIcon">🌙</span>
+                <span id="themeText">Dark Mode</span>
+            </button>
+
         </div>
 
-        <div class="history-actions">
-            <a href="{{ url_for('dashboard_bp.dashboard') }}"
-               class="history-button">
+    </nav>
+
+
+    <!-- PAGE HEADER -->
+    <header class="page-header">
+
+        <div>
+
+            <div class="eyebrow">
+                <span class="eyebrow-dot"></span>
+                YOUR PRACTICE HISTORY
+            </div>
+
+            <h1>Interview History</h1>
+
+            <p>
+                Review your previous interview sessions and track
+                your performance over time.
+            </p>
+
+        </div>
+
+        <div class="header-actions">
+
+            <a
+                href="{{ url_for('dashboard_bp.dashboard') }}"
+                class="nav-button"
+            >
                 ← Dashboard
             </a>
 
-            <a href="{{ url_for('interview_setup') }}"
-               class="history-button primary">
+            <a
+                href="{{ url_for('interview_setup') }}"
+                class="nav-button primary"
+            >
                 + New Interview
             </a>
+
         </div>
+
     </header>
 
+
+    <!-- HISTORY -->
     <section class="history-card">
-        <h2>All Interviews</h2>
+
+        <div class="history-card-header">
+
+            <div>
+                <h2>Previous Sessions</h2>
+
+                <p>
+                    Your completed mock interview sessions
+                </p>
+            </div>
+
+            <div class="count-badge">
+                {{ interviews|length }} Session{% if interviews|length != 1 %}s{% endif %}
+            </div>
+
+        </div>
+
 
         {% if interviews %}
-            <table class="history-table">
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>Role</th>
-                        <th>Type</th>
-                        <th>Difficulty</th>
-                        <th>Score</th>
-                        <th>Performance</th>
-                        <th>Date</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
 
-                <tbody>
-                    {% for interview in interviews %}
-                    <tr>
-                        <td>{{ interview.id }}</td>
+            <div class="history-list">
 
-                        <td class="role-name">
-                            {{ interview.role|replace("-", " ") }}
-                        </td>
+                {% for interview in interviews %}
 
-                        <td>
-                            {{ interview.interview_type|capitalize }}
-                        </td>
+                    <article class="history-item">
 
-                        <td>
-                            {{ interview.difficulty|capitalize }}
-                        </td>
+                        <div class="history-main">
 
-                        <td class="score-value">
-                            {{ "%.1f"|format(interview.score) }}/100
-                        </td>
+                            <h3 class="role-title">
+                                {{ interview["role"]|default("Interview")|replace("-", " ") }}
+                            </h3>
 
-                        <td>
-                            <span class="performance-badge">
-                                {{ interview.performance or "Not available" }}
-                            </span>
-                        </td>
+                            <div class="meta-row">
 
-                        <td>
-                            {{ interview.created_at }}
-                        </td>
+                                <span class="meta-pill">
+                                    {{ interview["interview_type"]|default("Interview") }}
+                                </span>
 
-                        <td class="action-cell">
-                            <a class="history-button primary"
-                               href="{{ url_for('dashboard_bp.interview_detail', interview_id=interview.id) }}">
-                                View Details
+                                <span class="meta-pill">
+                                    {{ interview["difficulty"]|default("Practice") }}
+                                </span>
+
+                                {% if interview["created_at"] %}
+                                    <span class="date-text">
+                                        {{ interview["created_at"] }}
+                                    </span>
+                                {% endif %}
+
+                            </div>
+
+
+                            <div class="progress-info">
+
+                                <div class="info-block">
+                                    <span class="info-label">
+                                        Questions
+                                    </span>
+
+                                    <span class="info-value">
+                                        {{ interview["answered_questions"]|default(0) }}
+                                        /
+                                        {{ interview["total_questions"]|default(0) }}
+                                    </span>
+                                </div>
+
+
+                                <div class="info-block">
+                                    <span class="info-label">
+                                        Performance
+                                    </span>
+
+                                    <span class="info-value">
+                                        {{ interview["performance"]|default("Completed") }}
+                                    </span>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="history-right">
+
+                            <div class="score-area">
+
+                                <div class="score-value">
+                                    {{ interview["score"]|default(0) }}
+                                    <span>/100</span>
+                                </div>
+
+                                <div class="performance">
+                                    {{ interview["performance"]|default("Completed") }}
+                                </div>
+
+                            </div>
+
+
+                            <a
+                                class="report-button"
+                                href="{{ url_for(
+                                    'dashboard_bp.interview_detail',
+                                    interview_id=interview['id']
+                                ) }}"
+                            >
+                                View Report →
                             </a>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
 
         {% else %}
-            <div class="empty-state">
-                <h2>No interviews yet</h2>
-                <p>Complete your first mock interview to see it here.</p>
 
-                <a href="{{ url_for('interview_setup') }}"
-                   class="history-button primary">
+            <div class="empty-state">
+
+                <div class="empty-icon">
+                    📚
+                </div>
+
+                <h2>No interviews yet</h2>
+
+                <p>
+                    Your completed mock interviews will appear here.
+                    Start your first interview to begin tracking your
+                    preparation and performance.
+                </p>
+
+                <a
+                    href="{{ url_for('interview_setup') }}"
+                    class="nav-button primary"
+                >
                     Start Your First Interview
                 </a>
+
             </div>
+
         {% endif %}
+
     </section>
 
+
+    <footer class="history-footer">
+        IntervAI · Your personal interview practice workspace
+    </footer>
+
 </div>
+
+
+<!-- THEME SYSTEM -->
+
+<script>
+
+    const themeToggle =
+        document.getElementById("themeToggle");
+
+    const themeIcon =
+        document.getElementById("themeIcon");
+
+    const themeText =
+        document.getElementById("themeText");
+
+
+    function updateThemeButton() {
+
+        const darkMode =
+            document.documentElement.classList
+                .contains("dark-mode");
+
+        themeIcon.textContent =
+            darkMode ? "☀️" : "🌙";
+
+        themeText.textContent =
+            darkMode ? "Light Mode" : "Dark Mode";
+    }
+
+
+    updateThemeButton();
+
+
+    themeToggle.addEventListener(
+        "click",
+        function () {
+
+            const darkMode =
+                document.documentElement.classList
+                    .toggle("dark-mode");
+
+            localStorage.setItem(
+                "intervai-theme",
+                darkMode ? "dark" : "light"
+            );
+
+            updateThemeButton();
+
+        }
+    );
+
+</script>
+
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
 </body>
 </html>

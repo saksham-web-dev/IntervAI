@@ -14,32 +14,38 @@ dashboard_bp = Blueprint(
 )
 
 
-# ======================================================
+# =========================================================
 # DASHBOARD
-# ======================================================
+# =========================================================
 
 @dashboard_bp.route("/dashboard")
 def dashboard():
 
-    # ==================================================
-    # GET DATA FROM DATABASE
-    # ==================================================
-
     interviews = get_all_interviews()
     statistics = get_interview_statistics()
 
-    # ==================================================
-    # BASIC STATISTICS
-    # ==================================================
+    total_interviews = int(
+        statistics["total_interviews"] or 0
+    )
 
-    total_interviews = statistics["total_interviews"]
-    average_score = round(statistics["average_score"], 1)
-    best_score = round(statistics["best_score"], 1)
-    total_questions = statistics["total_questions"]
+    average_score = round(
+        float(statistics["average_score"] or 0),
+        1
+    )
 
-    # ==================================================
+    best_score = round(
+        float(statistics["best_score"] or 0),
+        1
+    )
+
+    total_questions = int(
+        statistics["total_questions"] or 0
+    )
+
+
+    # =====================================================
     # RECENT INTERVIEWS
-    # ==================================================
+    # =====================================================
 
     recent_interviews = []
 
@@ -50,21 +56,34 @@ def dashboard():
             "role": interview["role"],
             "interview_type": interview["interview_type"],
             "difficulty": interview["difficulty"],
-            "score": round(interview["score"], 1),
-            "performance": interview["performance"],
-            "answered_questions": interview["answered_questions"],
-            "total_questions": interview["total_questions"],
+            "score": round(
+                float(interview["score"] or 0),
+                1
+            ),
+            "performance": (
+                interview["performance"]
+                or "Completed"
+            ),
+            "answered_questions": (
+                interview["answered_questions"]
+                or 0
+            ),
+            "total_questions": (
+                interview["total_questions"]
+                or 0
+            ),
             "date": interview["created_at"]
         })
 
-    # ==================================================
+
+    # =====================================================
     # PROGRESS DATA
-    # ==================================================
+    # =====================================================
 
     progress_data = []
 
     # Database returns newest first.
-    # Reverse it so the chart moves from old → new.
+    # Reverse for chronological progress.
 
     for index, interview in enumerate(
         reversed(interviews),
@@ -73,32 +92,39 @@ def dashboard():
 
         progress_data.append({
             "label": f"Interview {index}",
-            "score": round(interview["score"], 1)
+            "score": round(
+                float(interview["score"] or 0),
+                1
+            )
         })
 
-    # ==================================================
+
+    # =====================================================
     # WEAK AREAS
-    # ==================================================
+    # =====================================================
 
     weak_areas = []
 
-    if average_score < 50:
-        weak_areas.append(
-            "Overall interview performance needs improvement."
-        )
-
     if total_interviews > 0:
+
+        if average_score < 50:
+            weak_areas.append(
+                "Overall interview performance needs improvement."
+            )
 
         incomplete_interviews = sum(
             1
             for interview in interviews
-            if interview["answered_questions"]
-            < interview["total_questions"]
+            if (
+                interview["answered_questions"] or 0
+            ) < (
+                interview["total_questions"] or 0
+            )
         )
 
         if incomplete_interviews > 0:
             weak_areas.append(
-                "Some questions were left unanswered."
+                "Some interview questions were left unanswered."
             )
 
     if not weak_areas:
@@ -112,9 +138,10 @@ def dashboard():
                 "Continue practicing to identify more specific weak areas."
             )
 
-    # ==================================================
+
+    # =====================================================
     # RECOMMENDATIONS
-    # ==================================================
+    # =====================================================
 
     recommendations = []
 
@@ -154,26 +181,35 @@ def dashboard():
             "Complete multiple interview sessions to track long-term progress."
         )
 
-    # ==================================================
+
+    # =====================================================
     # RENDER DASHBOARD
-    # ==================================================
+    # =====================================================
 
     return render_template(
         "dashboard.html",
+
         total_interviews=total_interviews,
+
         average_score=average_score,
+
         best_score=best_score,
+
         total_questions=total_questions,
+
         recent_interviews=recent_interviews,
+
         progress_data=progress_data,
+
         weak_areas=weak_areas,
+
         recommendations=recommendations
     )
 
 
-# ======================================================
+# =========================================================
 # INTERVIEW HISTORY
-# ======================================================
+# =========================================================
 
 @dashboard_bp.route("/history")
 def interview_history():
@@ -185,12 +221,24 @@ def interview_history():
         interviews=interviews
     )
 
+
+# =========================================================
+# INTERVIEW DETAIL / REPORT
+# =========================================================
+
 @dashboard_bp.route("/history/<int:interview_id>")
 def interview_detail(interview_id):
-    interview, answers = get_interview_with_answers(interview_id)
+
+    interview, answers = get_interview_with_answers(
+        interview_id
+    )
 
     if interview is None:
-        return "Interview not found.", 404
+        return render_template(
+            "history.html",
+            interviews=get_all_interviews(),
+            error_message="Interview report not found."
+        ), 404
 
     return render_template(
         "interview_detail.html",

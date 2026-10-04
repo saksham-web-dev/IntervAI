@@ -2,25 +2,47 @@ import sqlite3
 from pathlib import Path
 
 
+# =========================================================
+# DATABASE PATH
+# =========================================================
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATABASE_DIR = BASE_DIR / "database"
 DATABASE_PATH = DATABASE_DIR / "intervai.db"
 
 
+# =========================================================
+# CONNECTION
+# =========================================================
+
 def get_connection():
     DATABASE_DIR.mkdir(parents=True, exist_ok=True)
 
-    connection = sqlite3.connect(DATABASE_PATH)
+    connection = sqlite3.connect(
+        DATABASE_PATH,
+        timeout=10
+    )
+
     connection.row_factory = sqlite3.Row
+
+    # Enable foreign-key support.
+    connection.execute("PRAGMA foreign_keys = ON")
 
     return connection
 
+
+# =========================================================
+# DATABASE INITIALIZATION
+# =========================================================
 
 def init_db():
     connection = get_connection()
     cursor = connection.cursor()
 
-    # Main interview table
+    # -----------------------------------------------------
+    # Main interviews table
+    # -----------------------------------------------------
+
     cursor.execute(
         """
         CREATE TABLE IF NOT EXISTS interviews (
@@ -37,7 +59,10 @@ def init_db():
         """
     )
 
-    # Individual question/answer table
+    # -----------------------------------------------------
+    # Individual answers table
+    # -----------------------------------------------------
+
     cursor.execute(
         """
         CREATE TABLE IF NOT EXISTS interview_answers (
@@ -68,6 +93,10 @@ def init_db():
     connection.close()
 
 
+# =========================================================
+# SAVE INTERVIEW
+# =========================================================
+
 def save_interview(
     role,
     interview_type,
@@ -78,40 +107,45 @@ def save_interview(
     performance
 ):
     connection = get_connection()
-    cursor = connection.cursor()
 
-    cursor.execute(
-        """
-        INSERT INTO interviews (
-            role,
-            interview_type,
-            difficulty,
-            total_questions,
-            answered_questions,
-            score,
-            performance
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute(
+            """
+            INSERT INTO interviews (
+                role,
+                interview_type,
+                difficulty,
+                total_questions,
+                answered_questions,
+                score,
+                performance
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                role,
+                interview_type,
+                difficulty,
+                total_questions,
+                answered_questions,
+                score,
+                performance
+            )
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-        """,
-        (
-            role,
-            interview_type,
-            difficulty,
-            total_questions,
-            answered_questions,
-            score,
-            performance
-        )
-    )
 
-    connection.commit()
+        connection.commit()
 
-    interview_id = cursor.lastrowid
+        return cursor.lastrowid
 
-    connection.close()
+    finally:
+        connection.close()
 
-    return interview_id
 
+# =========================================================
+# SAVE INDIVIDUAL ANSWER
+# =========================================================
 
 def save_interview_answer(
     interview_id,
@@ -129,170 +163,235 @@ def save_interview_answer(
     keyword_coverage=0
 ):
     connection = get_connection()
-    cursor = connection.cursor()
 
-    cursor.execute(
-        """
-        INSERT INTO interview_answers (
-            interview_id,
-            question_number,
-            question,
-            answer,
-            score,
-            performance,
-            feedback,
-            strengths,
-            weaknesses,
-            recommendations,
-            word_count,
-            similarity,
-            keyword_coverage
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute(
+            """
+            INSERT INTO interview_answers (
+                interview_id,
+                question_number,
+                question,
+                answer,
+                score,
+                performance,
+                feedback,
+                strengths,
+                weaknesses,
+                recommendations,
+                word_count,
+                similarity,
+                keyword_coverage
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                interview_id,
+                question_number,
+                question,
+                answer,
+                score,
+                performance,
+                feedback,
+                strengths,
+                weaknesses,
+                recommendations,
+                word_count,
+                similarity,
+                keyword_coverage
+            )
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """,
-        (
-            interview_id,
-            question_number,
-            question,
-            answer,
-            score,
-            performance,
-            feedback,
-            strengths,
-            weaknesses,
-            recommendations,
-            word_count,
-            similarity,
-            keyword_coverage
-        )
-    )
 
-    connection.commit()
+        connection.commit()
 
-    answer_id = cursor.lastrowid
+        return cursor.lastrowid
 
-    connection.close()
+    finally:
+        connection.close()
 
-    return answer_id
 
+# =========================================================
+# GET ALL INTERVIEWS
+# =========================================================
 
 def get_all_interviews():
     connection = get_connection()
-    cursor = connection.cursor()
 
-    cursor.execute(
-        """
-        SELECT *
-        FROM interviews
-        ORDER BY created_at DESC
-        """
-    )
+    try:
+        cursor = connection.cursor()
 
-    interviews = cursor.fetchall()
+        cursor.execute(
+            """
+            SELECT
+                i.*,
 
-    connection.close()
+                COALESCE(
+                    (
+                        SELECT COUNT(*)
+                        FROM interview_answers a
+                        WHERE a.interview_id = i.id
+                    ),
+                    0
+                ) AS answer_records
 
-    return interviews
+            FROM interviews i
 
+            ORDER BY
+                datetime(i.created_at) DESC,
+                i.id DESC
+            """
+        )
+
+        return cursor.fetchall()
+
+    finally:
+        connection.close()
+
+
+# =========================================================
+# GET SINGLE INTERVIEW
+# =========================================================
 
 def get_interview_by_id(interview_id):
     connection = get_connection()
-    cursor = connection.cursor()
 
-    cursor.execute(
-        """
-        SELECT *
-        FROM interviews
-        WHERE id = ?
-        """,
-        (interview_id,)
-    )
+    try:
+        cursor = connection.cursor()
 
-    interview = cursor.fetchone()
+        cursor.execute(
+            """
+            SELECT *
+            FROM interviews
+            WHERE id = ?
+            """,
+            (interview_id,)
+        )
 
-    connection.close()
+        return cursor.fetchone()
 
-    return interview
+    finally:
+        connection.close()
 
+
+# =========================================================
+# GET ANSWERS FOR INTERVIEW
+# =========================================================
 
 def get_interview_answers(interview_id):
     connection = get_connection()
-    cursor = connection.cursor()
 
-    cursor.execute(
-        """
-        SELECT *
-        FROM interview_answers
-        WHERE interview_id = ?
-        ORDER BY question_number ASC
-        """,
-        (interview_id,)
-    )
+    try:
+        cursor = connection.cursor()
 
-    answers = cursor.fetchall()
+        cursor.execute(
+            """
+            SELECT *
+            FROM interview_answers
+            WHERE interview_id = ?
+            ORDER BY question_number ASC, id ASC
+            """,
+            (interview_id,)
+        )
 
-    connection.close()
+        return cursor.fetchall()
 
-    return answers
+    finally:
+        connection.close()
 
+
+# =========================================================
+# GET INTERVIEW + ANSWERS
+# =========================================================
 
 def get_interview_with_answers(interview_id):
     connection = get_connection()
-    cursor = connection.cursor()
 
-    cursor.execute(
-        """
-        SELECT *
-        FROM interviews
-        WHERE id = ?
-        """,
-        (interview_id,)
-    )
+    try:
+        cursor = connection.cursor()
 
-    interview = cursor.fetchone()
+        cursor.execute(
+            """
+            SELECT *
+            FROM interviews
+            WHERE id = ?
+            """,
+            (interview_id,)
+        )
 
-    if interview is None:
+        interview = cursor.fetchone()
+
+        if interview is None:
+            return None, []
+
+        cursor.execute(
+            """
+            SELECT *
+            FROM interview_answers
+            WHERE interview_id = ?
+            ORDER BY question_number ASC, id ASC
+            """,
+            (interview_id,)
+        )
+
+        answers = cursor.fetchall()
+
+        return interview, answers
+
+    finally:
         connection.close()
-        return None, []
 
-    cursor.execute(
-        """
-        SELECT *
-        FROM interview_answers
-        WHERE interview_id = ?
-        ORDER BY question_number ASC
-        """,
-        (interview_id,)
-    )
 
-    answers = cursor.fetchall()
-
-    connection.close()
-
-    return interview, answers
-
+# =========================================================
+# STATISTICS
+# =========================================================
 
 def get_interview_statistics():
     connection = get_connection()
-    cursor = connection.cursor()
 
-    cursor.execute(
-        """
-        SELECT
-            COUNT(*) AS total_interviews,
-            COALESCE(AVG(score), 0) AS average_score,
-            COALESCE(MAX(score), 0) AS best_score,
-            COALESCE(SUM(answered_questions), 0) AS total_questions
-        FROM interviews
-        """
-    )
+    try:
+        cursor = connection.cursor()
 
-    statistics = cursor.fetchone()
+        cursor.execute(
+            """
+            SELECT
+                COUNT(*) AS total_interviews,
 
-    connection.close()
+                COALESCE(
+                    AVG(score),
+                    0
+                ) AS average_score,
 
-    return statistics
+                COALESCE(
+                    MAX(score),
+                    0
+                ) AS best_score,
+
+                COALESCE(
+                    SUM(answered_questions),
+                    0
+                ) AS total_questions
+
+            FROM interviews
+            """
+        )
+
+        return cursor.fetchone()
+
+    finally:
+        connection.close()
 
 
-# Initialize database automatically
+# =========================================================
+# DATABASE LOCATION HELPER
+# =========================================================
+
+def get_database_path():
+    return DATABASE_PATH
+
+
+# =========================================================
+# INITIALIZE DATABASE
+# =========================================================
+
 init_db()

@@ -1,27 +1,43 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Dashboard | IntervAI</title>
 
+    <!-- Prevent theme flash -->
     <script>
         (function () {
             const theme = localStorage.getItem("intervai-theme");
+
             if (theme === "dark") {
                 document.documentElement.classList.add("dark-mode");
             }
         })();
     </script>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
 
     <style>
+        /* =========================================
+           DASHBOARD DESIGN SYSTEM
+        ========================================= */
+
         :root {
-            --dash-radius: 18px;
-            --dash-shadow: 0 8px 28px rgba(20, 43, 74, 0.055);
-            --dash-accent-soft: rgba(37, 99, 166, 0.09);
+            --dash-radius: 20px;
+            --dash-shadow:
+                0 10px 35px rgba(20, 43, 74, 0.06);
+
+            --dash-glow:
+                0 0 0 1px rgba(139, 92, 246, 0.03);
+
+            --dash-accent-soft:
+                rgba(139, 92, 246, 0.09);
         }
 
         * {
@@ -30,9 +46,26 @@
 
         body {
             margin: 0;
-            background: var(--background);
+            background:
+                radial-gradient(
+                    circle at 10% 0%,
+                    rgba(139, 92, 246, 0.055),
+                    transparent 28%
+                ),
+                radial-gradient(
+                    circle at 90% 5%,
+                    rgba(59, 130, 246, 0.045),
+                    transparent 25%
+                ),
+                var(--background);
+
             color: var(--text);
         }
+
+
+        /* =========================================
+           MAIN CONTAINER
+        ========================================= */
 
         .dashboard-container {
             width: min(1240px, 100%);
@@ -40,15 +73,21 @@
             padding: 28px 26px 55px;
         }
 
-        /* TOP BAR */
+
+        /* =========================================
+           TOP BAR
+        ========================================= */
 
         .topbar {
             display: flex;
             justify-content: space-between;
             align-items: center;
+
             gap: 18px;
+
             padding-bottom: 22px;
             margin-bottom: 34px;
+
             border-bottom: 1px solid var(--border);
         }
 
@@ -56,23 +95,26 @@
             display: flex;
             align-items: center;
             gap: 10px;
+
             text-decoration: none;
             color: var(--text);
+
             font-size: 23px;
             font-weight: 800;
+
             letter-spacing: -0.8px;
         }
 
-        .brand-mark {
-            display: grid;
-            place-items: center;
-            width: 39px;
-            height: 39px;
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+
+            object-fit: contain;
+
             border-radius: 12px;
-            color: #fff;
-            background: var(--primary);
-            font-size: 17px;
-            font-weight: 800;
+
+            box-shadow:
+                0 6px 18px rgba(139, 92, 246, 0.18);
         }
 
         .brand-name span {
@@ -85,78 +127,104 @@
             gap: 10px;
         }
 
-        .theme-toggle,
-        .nav-button {
+        .theme-toggle {
             min-height: 42px;
+
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
+
             padding: 10px 15px;
+
             border: 1px solid var(--border-strong);
-            border-radius: 11px;
+            border-radius: 12px;
+
             background: var(--surface);
             color: var(--text);
-            text-decoration: none;
+
             font-size: 13px;
             font-weight: 700;
+
             cursor: pointer;
-            transition: transform .2s ease, border-color .2s ease,
-                        background .2s ease;
+
+            transition:
+                transform .2s ease,
+                border-color .2s ease,
+                background .2s ease,
+                box-shadow .2s ease;
         }
 
-        .theme-toggle:hover,
-        .nav-button:hover {
-            transform: translateY(-1px);
+        .theme-toggle:hover {
+            transform: translateY(-2px);
+
             border-color: var(--primary);
+
+            box-shadow:
+                0 8px 20px rgba(139, 92, 246, 0.10);
         }
 
-        .nav-button.primary {
-            color: white;
-            background: var(--primary);
-            border-color: var(--primary);
-        }
 
-        /* PAGE INTRO */
+        /* =========================================
+           PAGE HEADER
+        ========================================= */
 
         .dashboard-header {
             display: flex;
             justify-content: space-between;
             align-items: flex-end;
+
             gap: 20px;
             flex-wrap: wrap;
+
             margin-bottom: 27px;
         }
 
         .eyebrow {
             display: inline-flex;
             align-items: center;
-            gap: 7px;
+            gap: 8px;
+
+            margin-bottom: 11px;
+
             color: var(--primary);
+
             font-size: 11px;
             font-weight: 800;
-            letter-spacing: 1.4px;
+
+            letter-spacing: 1.5px;
             text-transform: uppercase;
-            margin-bottom: 11px;
         }
 
         .eyebrow-dot {
             width: 7px;
             height: 7px;
+
             border-radius: 50%;
-            background: #22a06b;
+
+            background: #22c55e;
+
+            box-shadow:
+                0 0 10px rgba(34, 197, 94, 0.55);
         }
 
         .dashboard-header h1 {
             margin: 0 0 9px;
-            font-size: clamp(25px, 3vw, 34px);
-            line-height: 1.2;
-            letter-spacing: -1.1px;
+
+            font-size: clamp(27px, 3vw, 36px);
+
+            line-height: 1.15;
+
+            letter-spacing: -1.3px;
         }
 
         .dashboard-header p {
             margin: 0;
+
+            max-width: 620px;
+
             color: var(--muted);
+
             font-size: 14px;
             line-height: 1.7;
         }
@@ -167,125 +235,300 @@
             gap: 10px;
         }
 
-        /* STAT CARDS */
+        .nav-button {
+            min-height: 43px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+
+            padding: 10px 16px;
+
+            border: 1px solid var(--border-strong);
+            border-radius: 12px;
+
+            background: var(--surface);
+            color: var(--text);
+
+            text-decoration: none;
+
+            font-size: 12px;
+            font-weight: 750;
+
+            transition:
+                transform .2s ease,
+                border-color .2s ease,
+                box-shadow .2s ease;
+        }
+
+        .nav-button:hover {
+            transform: translateY(-2px);
+
+            border-color: var(--primary);
+
+            box-shadow:
+                0 8px 20px rgba(139, 92, 246, 0.10);
+        }
+
+        .nav-button.primary {
+            color: #ffffff;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #7c3aed,
+                    #6366f1
+                );
+
+            border-color: transparent;
+
+            box-shadow:
+                0 8px 22px rgba(99, 102, 241, 0.22);
+        }
+
+        .nav-button.primary:hover {
+            box-shadow:
+                0 12px 28px rgba(99, 102, 241, 0.30);
+        }
+
+
+        /* =========================================
+           STATISTICS
+        ========================================= */
 
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
+
+            grid-template-columns:
+                repeat(4, minmax(0, 1fr));
+
             gap: 17px;
+
             margin-bottom: 23px;
         }
 
         .stat-card {
             position: relative;
+
             overflow: hidden;
-            padding: 21px;
+
+            padding: 22px;
+
             border: 1px solid var(--border);
             border-radius: var(--dash-radius);
+
             background: var(--surface);
-            box-shadow: var(--dash-shadow);
+
+            box-shadow:
+                var(--dash-shadow),
+                var(--dash-glow);
+
             min-width: 0;
-            transition: transform .2s ease, border-color .2s ease;
+
+            transition:
+                transform .25s ease,
+                border-color .25s ease,
+                box-shadow .25s ease;
+        }
+
+        .stat-card::before {
+            content: "";
+
+            position: absolute;
+
+            top: -60px;
+            right: -60px;
+
+            width: 130px;
+            height: 130px;
+
+            border-radius: 50%;
+
+            background:
+                radial-gradient(
+                    circle,
+                    rgba(139, 92, 246, 0.10),
+                    transparent 70%
+                );
+
+            pointer-events: none;
         }
 
         .stat-card:hover {
-            transform: translateY(-2px);
-            border-color: var(--border-strong);
+            transform: translateY(-4px);
+
+            border-color:
+                rgba(139, 92, 246, 0.28);
+
+            box-shadow:
+                0 18px 40px rgba(20, 43, 74, 0.09),
+                0 0 0 1px rgba(139, 92, 246, 0.04);
         }
 
         .stat-top {
+            position: relative;
+
             display: flex;
             justify-content: space-between;
             align-items: center;
+
             gap: 10px;
+
             margin-bottom: 20px;
         }
 
         .stat-label {
             color: var(--muted);
+
             font-size: 12px;
-            font-weight: 700;
+            font-weight: 750;
         }
 
         .stat-icon {
-            width: 38px;
-            height: 38px;
+            width: 40px;
+            height: 40px;
+
             display: grid;
             place-items: center;
-            border-radius: 12px;
-            background: var(--dash-accent-soft);
+
+            border-radius: 13px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(139, 92, 246, 0.12),
+                    rgba(99, 102, 241, 0.07)
+                );
+
             color: var(--primary);
+
             font-size: 17px;
+
+            box-shadow:
+                inset 0 0 0 1px rgba(139, 92, 246, 0.07);
         }
 
         .stat-value {
-            font-size: clamp(25px, 3vw, 33px);
+            position: relative;
+
+            font-size: clamp(26px, 3vw, 34px);
+
             line-height: 1;
-            font-weight: 800;
-            letter-spacing: -1px;
+
+            font-weight: 850;
+
+            letter-spacing: -1.2px;
+
             color: var(--text);
         }
 
-        .stat-caption {
-            margin-top: 9px;
+        .stat-value .unit {
+            font-size: 14px;
+
             color: var(--muted);
-            font-size: 11px;
+
+            font-weight: 650;
+
+            letter-spacing: 0;
         }
 
-        /* MAIN GRID */
+        .stat-caption {
+            margin-top: 10px;
+
+            color: var(--muted);
+
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+
+        /* =========================================
+           MAIN GRID
+        ========================================= */
 
         .dashboard-grid {
             display: grid;
-            grid-template-columns: minmax(0, 1.8fr) minmax(270px, 1fr);
+
+            grid-template-columns:
+                minmax(0, 1.8fr)
+                minmax(270px, 1fr);
+
             align-items: start;
+
             gap: 21px;
         }
 
         .dashboard-card {
             min-width: 0;
-            padding: 23px;
+
+            padding: 24px;
+
             margin-bottom: 21px;
+
             border: 1px solid var(--border);
             border-radius: var(--dash-radius);
+
             background: var(--surface);
-            box-shadow: var(--dash-shadow);
+
+            box-shadow:
+                var(--dash-shadow),
+                var(--dash-glow);
         }
 
         .card-heading {
             display: flex;
+
             justify-content: space-between;
             align-items: center;
+
             gap: 12px;
-            margin-bottom: 19px;
+
+            margin-bottom: 20px;
         }
 
         .card-heading h2 {
             margin: 0;
+
             font-size: 16px;
-            letter-spacing: -.3px;
+            font-weight: 800;
+
+            letter-spacing: -.35px;
         }
 
         .card-subtitle {
-            color: var(--muted);
-            font-size: 12px;
             margin-top: 5px;
+
+            color: var(--muted);
+
+            font-size: 12px;
         }
 
-        .text-link {
+        .text-link,
+        .small-link {
             color: var(--primary);
+
             text-decoration: none;
+
             font-size: 12px;
             font-weight: 800;
+
             white-space: nowrap;
+
+            transition: opacity .2s ease;
         }
 
         .text-link:hover,
         .small-link:hover {
+            opacity: .75;
             text-decoration: underline;
         }
 
-        
-        /* RECENT INTERVIEWS */
+
+        /* =========================================
+           RECENT INTERVIEWS
+        ========================================= */
+
         .interview-list {
             display: flex;
             flex-direction: column;
@@ -293,18 +536,29 @@
 
         .interview-row {
             display: flex;
+
             justify-content: space-between;
             align-items: center;
+
             gap: 18px;
+
             padding: 17px 12px;
+
             margin: 0 -12px;
+
             border-bottom: 1px solid var(--border);
-            border-radius: 10px;
-            transition: background .2s ease;
+
+            border-radius: 11px;
+
+            transition:
+                background .2s ease,
+                transform .2s ease;
         }
 
         .interview-row:hover {
             background: var(--surface-soft);
+
+            transform: translateX(2px);
         }
 
         .interview-row:first-child {
@@ -323,153 +577,342 @@
 
         .interview-info strong {
             display: block;
+
             margin-bottom: 9px;
+
+            color: var(--text);
+
             font-size: 14px;
             font-weight: 750;
+
             line-height: 1.45;
-            color: var(--text);
+
             overflow-wrap: anywhere;
+
             text-transform: capitalize;
         }
 
         .interview-meta {
             display: flex;
+
             flex-wrap: wrap;
             align-items: center;
+
             gap: 7px;
+
             color: var(--muted);
+
             font-size: 11px;
             line-height: 1.5;
         }
 
         .meta-pill {
             padding: 5px 9px;
-            border-radius: 7px;
+
+            border-radius: 8px;
+
             background: var(--surface-soft);
+
             border: 1px solid var(--border);
+
             text-transform: capitalize;
         }
 
         .interview-right {
             display: flex;
+
             align-items: center;
+
             gap: 15px;
+
             flex-shrink: 0;
         }
 
         .score-block {
             text-align: right;
+
             min-width: 65px;
         }
 
         .score {
             color: var(--primary);
+
             font-size: 21px;
             font-weight: 850;
+
             letter-spacing: -.6px;
+
             white-space: nowrap;
+        }
+
+        .score-unit {
+            color: var(--muted);
+
+            font-size: 11px;
+            font-weight: 600;
         }
 
         .score-caption {
             margin-top: 5px;
+
             color: var(--muted);
+
             font-size: 10px;
             font-weight: 600;
+
             text-transform: capitalize;
         }
 
-        .small-link {
-            color: var(--primary);
+
+        /* =========================================
+           EMPTY STATES
+        ========================================= */
+
+        .empty-state {
+            display: flex;
+
+            flex-direction: column;
+
+            align-items: center;
+
+            justify-content: center;
+
+            min-height: 180px;
+
+            padding: 25px;
+
+            text-align: center;
+        }
+
+        .empty-icon {
+            width: 52px;
+            height: 52px;
+
+            display: grid;
+            place-items: center;
+
+            margin-bottom: 14px;
+
+            border-radius: 16px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(139, 92, 246, 0.10),
+                    rgba(99, 102, 241, 0.06)
+                );
+
+            font-size: 22px;
+        }
+
+        .empty-state p {
+            max-width: 430px;
+
+            margin: 0 0 18px;
+
+            color: var(--muted);
+
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .start-button {
+            display: inline-flex;
+
+            align-items: center;
+            justify-content: center;
+
+            padding: 11px 17px;
+
+            border-radius: 11px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #7c3aed,
+                    #6366f1
+                );
+
+            color: #ffffff;
+
+            text-decoration: none;
+
             font-size: 12px;
             font-weight: 800;
-            text-decoration: none;
-            white-space: nowrap;
+
+            box-shadow:
+                0 8px 22px rgba(99, 102, 241, 0.20);
         }
 
-        .small-link:hover {
-            text-decoration: underline;
+
+        /* =========================================
+           PROGRESS CHART
+        ========================================= */
+
+        .chart-wrap {
+            position: relative;
+
+            width: 100%;
+            height: 300px;
+
+            padding-top: 5px;
         }
 
-        /* RECENT INTERVIEWS — MOBILE */
-        @media (max-width: 620px) {
-            .interview-row {
-                gap: 10px;
-                padding: 15px 8px;
-                margin: 0 -8px;
-            }
-
-            .interview-info strong {
-                font-size: 13px;
-            }
-
-            .interview-right {
-                gap: 9px;
-            }
-
-            .score {
-                font-size: 19px;
-            }
+        #progressChart {
+            width: 100% !important;
+            height: 100% !important;
         }
 
-        @media (max-width: 390px) {
-            .interview-row {
-                align-items: flex-start;
-                gap: 8px;
-            }
 
-            .interview-right {
-                flex-direction: column;
-                align-items: flex-end;
-                gap: 5px;
-            }
+        /* =========================================
+           INSIGHTS
+        ========================================= */
 
-            .score-block {
-                min-width: auto;
-            }
+        .insight-list {
+            display: flex;
 
-            .score {
-                font-size: 17px;
-            }
+            flex-direction: column;
 
-            .interview-meta {
-                font-size: 10px;
-            }
-
-            .meta-pill {
-                padding: 4px 7px;
-            }
+            gap: 10px;
         }
 
-        /* DARK MODE DETAILS */
+        .recommendation {
+            display: flex;
+
+            align-items: flex-start;
+
+            gap: 11px;
+
+            padding: 13px;
+
+            border: 1px solid var(--border);
+
+            border-radius: 12px;
+
+            background: var(--surface-soft);
+
+            color: var(--text);
+
+            font-size: 12px;
+
+            line-height: 1.6;
+
+            transition:
+                transform .2s ease,
+                border-color .2s ease;
+        }
+
+        .recommendation:hover {
+            transform: translateY(-2px);
+
+            border-color:
+                rgba(139, 92, 246, 0.22);
+        }
+
+        .insight-icon {
+            width: 25px;
+            height: 25px;
+
+            display: grid;
+            place-items: center;
+
+            flex: 0 0 25px;
+
+            border-radius: 8px;
+
+            background:
+                rgba(139, 92, 246, 0.10);
+
+            color: var(--primary);
+
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+
+        /* =========================================
+           FOOTER
+        ========================================= */
+
+        .dashboard-footer {
+            padding-top: 14px;
+
+            text-align: center;
+
+            color: var(--muted);
+
+            font-size: 11px;
+
+            opacity: .75;
+        }
+
+
+        /* =========================================
+           DARK MODE
+        ========================================= */
+
+        html.dark-mode body {
+            background:
+                radial-gradient(
+                    circle at 10% 0%,
+                    rgba(139, 92, 246, 0.08),
+                    transparent 30%
+                ),
+                radial-gradient(
+                    circle at 90% 5%,
+                    rgba(59, 130, 246, 0.07),
+                    transparent 27%
+                ),
+                var(--background);
+        }
 
         html.dark-mode .stat-card,
         html.dark-mode .dashboard-card {
-            box-shadow: 0 8px 28px rgba(0, 0, 0, .12);
+            box-shadow:
+                0 12px 38px rgba(0, 0, 0, .16),
+                0 0 0 1px rgba(255, 255, 255, .015);
         }
 
-        html.dark-mode .meta-pill {
-            background: var(--surface-soft);
+        html.dark-mode .stat-card:hover {
+            box-shadow:
+                0 18px 42px rgba(0, 0, 0, .24),
+                0 0 0 1px rgba(139, 92, 246, .10);
         }
 
-        /* RESPONSIVE */
+
+        /* =========================================
+           RESPONSIVE — TABLET
+        ========================================= */
 
         @media (max-width: 1000px) {
+
             .stats-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
+                grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
             }
 
             .dashboard-grid {
-                grid-template-columns: minmax(0, 1fr);
+                grid-template-columns:
+                    minmax(0, 1fr);
             }
 
             .insights-column {
                 display: grid;
-                grid-template-columns: repeat(2, minmax(0, 1fr));
+
+                grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
+
                 gap: 18px;
             }
         }
 
+
+        /* =========================================
+           RESPONSIVE — MOBILE
+        ========================================= */
+
         @media (max-width: 620px) {
+
             .dashboard-container {
                 padding: 17px 14px 35px;
             }
@@ -490,13 +933,21 @@
             }
 
             .theme-toggle {
-                padding: 9px 11px;
-                font-size: 12px;
+                min-height: 38px;
+
+                padding: 8px 11px;
+
+                font-size: 11px;
             }
 
             .dashboard-header {
                 align-items: flex-start;
+
                 margin-bottom: 21px;
+            }
+
+            .dashboard-header h1 {
+                font-size: 27px;
             }
 
             .header-actions {
@@ -509,12 +960,14 @@
 
             .stats-grid {
                 gap: 11px;
+
                 margin-bottom: 15px;
             }
 
             .stat-card {
                 padding: 16px;
-                border-radius: 14px;
+
+                border-radius: 15px;
             }
 
             .stat-top {
@@ -522,12 +975,20 @@
             }
 
             .stat-icon {
-                width: 32px;
-                height: 32px;
+                width: 33px;
+                height: 33px;
+
+                border-radius: 10px;
+
+                font-size: 15px;
             }
 
             .stat-label {
                 font-size: 11px;
+            }
+
+            .stat-value {
+                font-size: 25px;
             }
 
             .stat-caption {
@@ -536,30 +997,38 @@
 
             .dashboard-card {
                 padding: 17px;
+
                 margin-bottom: 15px;
+
                 border-radius: 15px;
             }
 
             .insights-column {
-                grid-template-columns: minmax(0, 1fr);
+                grid-template-columns:
+                    minmax(0, 1fr);
+
                 gap: 0;
             }
 
             .chart-wrap {
                 height: 250px;
-                padding: 5px 0 0;
             }
         }
 
+
         @media (max-width: 390px) {
+
             .interview-row {
                 align-items: flex-start;
+
                 gap: 9px;
             }
 
             .interview-right {
                 flex-direction: column;
+
                 align-items: flex-end;
+
                 gap: 5px;
             }
 
@@ -571,474 +1040,999 @@
                 font-size: 10px;
             }
 
+            .meta-pill {
+                padding: 4px 7px;
+            }
+
             .nav-button {
                 padding: 9px 10px;
+
                 font-size: 11px;
+            }
+        }
+
+
+        /* =========================================
+           REDUCED MOTION
+        ========================================= */
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .stat-card,
+            .interview-row,
+            .recommendation,
+            .nav-button,
+            .theme-toggle {
+                transition: none;
             }
         }
     </style>
 </head>
 
+
 <body>
+
 <div class="dashboard-container">
 
-    <!-- TOP BAR -->
+
+    <!-- =========================================
+         TOP BAR
+    ========================================== -->
+
     <nav class="topbar">
-        <a href="/" class="brand" aria-label="IntervAI Home">
+
+        <a
+            href="/"
+            class="brand"
+            aria-label="IntervAI Home"
+        >
+
             <img
-               src="{{ url_for('static', filename='images/intervai-icon.png') }}"
-               alt="IntervAI Logo"
-               class="brand-icon"
-           >
-           <span class="brand-name">Interv<span>AI</span></span>
+                src="{{ url_for('static', filename='images/intervai-icon.png') }}"
+                alt="IntervAI Logo"
+                class="brand-icon"
+            >
+
+            <span class="brand-name">
+                Interv<span>AI</span>
+            </span>
+
         </a>
+
+
         <div class="topbar-actions">
-            <button id="themeToggle"
-                    class="theme-toggle"
-                    type="button"
-                    aria-label="Toggle color theme">
+
+            <button
+                id="themeToggle"
+                class="theme-toggle"
+                type="button"
+                aria-label="Toggle color theme"
+            >
+
                 <span id="themeIcon">🌙</span>
+
                 <span id="themeText">Dark Mode</span>
+
             </button>
+
         </div>
+
     </nav>
 
-    <!-- HEADER -->
+
+    <!-- =========================================
+         HEADER
+    ========================================== -->
+
     <header class="dashboard-header">
+
         <div>
+
             <div class="eyebrow">
+
                 <span class="eyebrow-dot"></span>
+
                 YOUR PERFORMANCE CENTER
+
             </div>
-            <h1>Welcome back 👋</h1>
+
+
+            <h1>
+                Welcome back 👋
+            </h1>
+
+
             <p>
                 Track your interview preparation and improve
                 with every practice session.
             </p>
+
         </div>
 
+
         <div class="header-actions">
-            <a href="{{ url_for('dashboard_bp.interview_history') }}"
-               class="nav-button">
+
+            <a
+                href="{{ url_for('dashboard_bp.interview_history') }}"
+                class="nav-button"
+            >
                 📚 Interview History
             </a>
 
-            <a href="{{ url_for('interview_setup') }}"
-               class="nav-button primary">
+
+            <a
+                href="{{ url_for('interview_setup') }}"
+                class="nav-button primary"
+            >
                 + New Interview
             </a>
+
         </div>
+
     </header>
 
-    <!-- STATISTICS -->
+
+    <!-- =========================================
+         STATISTICS
+    ========================================== -->
+
     <section class="stats-grid">
 
+
         <article class="stat-card">
+
             <div class="stat-top">
-                <div class="stat-label">Total Interviews</div>
-                <div class="stat-icon">🎯</div>
+
+                <div class="stat-label">
+                    Total Interviews
+                </div>
+
+                <div class="stat-icon">
+                    🎯
+                </div>
+
             </div>
+
+
             <div class="stat-value">
                 {{ total_interviews|default(0) }}
             </div>
-            <div class="stat-caption">Practice sessions completed</div>
+
+
+            <div class="stat-caption">
+                Practice sessions completed
+            </div>
+
         </article>
 
+
         <article class="stat-card">
+
             <div class="stat-top">
-                <div class="stat-label">Average Score</div>
-                <div class="stat-icon">📊</div>
+
+                <div class="stat-label">
+                    Average Score
+                </div>
+
+                <div class="stat-icon">
+                    📊
+                </div>
+
             </div>
+
+
             <div class="stat-value">
-                {{ average_score|default(0) }}<span style="font-size:15px;color:var(--muted)"> / 100</span>
+
+                {{ average_score|default(0) }}
+
+                <span class="unit">
+                    / 100
+                </span>
+
             </div>
-            <div class="stat-caption">Your overall performance</div>
+
+
+            <div class="stat-caption">
+                Your overall performance
+            </div>
+
         </article>
 
+
         <article class="stat-card">
+
             <div class="stat-top">
-                <div class="stat-label">Best Score</div>
-                <div class="stat-icon">🏆</div>
+
+                <div class="stat-label">
+                    Best Score
+                </div>
+
+                <div class="stat-icon">
+                    🏆
+                </div>
+
             </div>
+
+
             <div class="stat-value">
-                {{ best_score|default(0) }}<span style="font-size:15px;color:var(--muted)"> / 100</span>
+
+                {{ best_score|default(0) }}
+
+                <span class="unit">
+                    / 100
+                </span>
+
             </div>
-            <div class="stat-caption">Highest recorded score</div>
+
+
+            <div class="stat-caption">
+                Highest recorded score
+            </div>
+
         </article>
 
+
         <article class="stat-card">
+
             <div class="stat-top">
-                <div class="stat-label">Questions Practiced</div>
-                <div class="stat-icon">💬</div>
+
+                <div class="stat-label">
+                    Questions Practiced
+                </div>
+
+                <div class="stat-icon">
+                    💬
+                </div>
+
             </div>
+
+
             <div class="stat-value">
                 {{ total_questions|default(0) }}
             </div>
-            <div class="stat-caption">Questions answered across sessions</div>
+
+
+            <div class="stat-caption">
+                Questions answered across sessions
+            </div>
+
         </article>
 
     </section>
 
-    <!-- MAIN CONTENT -->
+
+    <!-- =========================================
+         MAIN CONTENT
+    ========================================== -->
+
     <main class="dashboard-grid">
 
-        <!-- LEFT COLUMN -->
+
+        <!-- =====================================
+             LEFT COLUMN
+        ====================================== -->
+
         <div>
 
+
             <!-- RECENT INTERVIEWS -->
+
             <section class="dashboard-card">
+
                 <div class="card-heading">
+
                     <div>
-                        <h2>Recent Interviews</h2>
+
+                        <h2>
+                            Recent Interviews
+                        </h2>
+
                         <div class="card-subtitle">
                             Your latest practice sessions
                         </div>
+
                     </div>
 
-                    <a class="text-link"
-                       href="{{ url_for('dashboard_bp.interview_history') }}">
+
+                    <a
+                        class="text-link"
+                        href="{{ url_for('dashboard_bp.interview_history') }}"
+                    >
                         View All →
                     </a>
+
                 </div>
 
+
                 {% if recent_interviews %}
+
                     <div class="interview-list">
+
                         {% for interview in recent_interviews %}
+
                             <article class="interview-row">
+
+
                                 <div class="interview-info">
+
                                     <strong>
                                         {{ interview.role|default("Interview")|replace("-", " ") }}
                                     </strong>
 
+
                                     <div class="interview-meta">
+
                                         <span class="meta-pill">
                                             {{ interview.difficulty|default("Practice") }}
                                         </span>
+
+
                                         <span class="meta-pill">
                                             {{ interview.interview_type|default("Interview") }}
                                         </span>
 
+
                                         {% if interview.date %}
-                                            <span>{{ interview.date }}</span>
+
+                                            <span>
+                                                {{ interview.date }}
+                                            </span>
+
                                         {% endif %}
+
                                     </div>
+
                                 </div>
+
 
                                 <div class="interview-right">
+
+
                                     <div class="score-block">
+
                                         <div class="score">
+
                                             {{ interview.score|default(0) }}
-                                            <span style="font-size:11px;color:var(--muted)">/100</span>
+
+                                            <span class="score-unit">
+                                                /100
+                                            </span>
+
                                         </div>
+
+
                                         <div class="score-caption">
+
                                             {{ interview.performance|default("Completed") }}
+
                                         </div>
+
                                     </div>
 
+
                                     {% if interview.id %}
-                                        <a class="small-link"
-                                           href="{{ url_for('dashboard_bp.interview_detail', interview_id=interview.id) }}">
+
+                                        <a
+                                            class="small-link"
+                                            href="{{ url_for(
+                                                'dashboard_bp.interview_detail',
+                                                interview_id=interview.id
+                                            ) }}"
+                                        >
                                             Details →
                                         </a>
+
                                     {% endif %}
+
                                 </div>
+
                             </article>
+
                         {% endfor %}
+
                     </div>
+
+
                 {% else %}
+
                     <div class="empty-state">
-                        <div class="empty-icon">🎯</div>
+
+                        <div class="empty-icon">
+                            🎯
+                        </div>
+
                         <p>
                             You haven't completed any interviews yet.
                             Start your first session to see your progress here.
                         </p>
-                        <a href="{{ url_for('interview_setup') }}"
-                           class="start-button">
+
+
+                        <a
+                            href="{{ url_for('interview_setup') }}"
+                            class="start-button"
+                        >
                             Start Your First Interview
                         </a>
+
                     </div>
+
                 {% endif %}
+
             </section>
 
-            <!-- PROGRESS -->
+
+            <!-- =================================
+                 PERFORMANCE PROGRESS
+            ================================== -->
+
             <section class="dashboard-card">
+
                 <div class="card-heading">
+
                     <div>
-                        <h2>Performance Progress</h2>
+
+                        <h2>
+                            Performance Progress
+                        </h2>
+
                         <div class="card-subtitle">
                             Your scores across practice sessions
                         </div>
+
                     </div>
+
                 </div>
 
+
                 {% if progress_data %}
+
                     <div class="chart-wrap">
+
                         <canvas id="progressChart"></canvas>
+
                     </div>
+
                 {% else %}
+
                     <div class="empty-state">
-                        <div class="empty-icon">📈</div>
+
+                        <div class="empty-icon">
+                            📈
+                        </div>
+
                         <p>
                             Complete more interviews to see your
                             performance progress here.
                         </p>
+
                     </div>
+
                 {% endif %}
+
             </section>
 
         </div>
 
-        <!-- RIGHT COLUMN -->
+
+        <!-- =====================================
+             RIGHT COLUMN
+        ====================================== -->
+
         <aside class="insights-column">
 
-            <!-- WEAK AREAS -->
+
+            <!-- AREAS TO IMPROVE -->
+
             <section class="dashboard-card">
+
                 <div class="card-heading">
+
                     <div>
-                        <h2>Areas to Improve</h2>
+
+                        <h2>
+                            Areas to Improve
+                        </h2>
+
                         <div class="card-subtitle">
                             Topics that need more attention
                         </div>
+
                     </div>
-                    <span>🧠</span>
+
+                    <span>
+                        🧠
+                    </span>
+
                 </div>
 
+
                 {% if weak_areas %}
+
                     <div class="insight-list">
+
                         {% for area in weak_areas %}
+
                             <div class="recommendation">
-                                <span class="insight-icon">↗</span>
-                                <span>{{ area }}</span>
+
+                                <span class="insight-icon">
+                                    ↗
+                                </span>
+
+                                <span>
+                                    {{ area }}
+                                </span>
+
                             </div>
+
                         {% endfor %}
+
                     </div>
+
+
                 {% else %}
+
                     <div class="empty-state">
+
                         <p>
                             Complete interviews to discover
                             your areas for improvement.
                         </p>
+
                     </div>
+
                 {% endif %}
+
             </section>
 
-            <!-- RECOMMENDATIONS -->
+
+            <!-- PERSONALIZED TIPS -->
+
             <section class="dashboard-card">
+
                 <div class="card-heading">
+
                     <div>
-                        <h2>Personalized Tips</h2>
+
+                        <h2>
+                            Personalized Tips
+                        </h2>
+
                         <div class="card-subtitle">
                             Suggestions for your next practice
                         </div>
+
                     </div>
-                    <span>💡</span>
+
+                    <span>
+                        💡
+                    </span>
+
                 </div>
 
+
                 {% if recommendations %}
+
                     <div class="insight-list">
+
                         {% for recommendation in recommendations %}
+
                             <div class="recommendation">
-                                <span class="insight-icon">✦</span>
-                                <span>{{ recommendation }}</span>
+
+                                <span class="insight-icon">
+                                    ✦
+                                </span>
+
+                                <span>
+                                    {{ recommendation }}
+                                </span>
+
                             </div>
+
                         {% endfor %}
+
                     </div>
+
+
                 {% else %}
+
                     <div class="insight-list">
+
                         <div class="recommendation">
-                            <span class="insight-icon">✦</span>
+
+                            <span class="insight-icon">
+                                ✦
+                            </span>
+
                             <span>
                                 Practice regularly and review your
                                 previous interview answers.
                             </span>
+
                         </div>
+
+
                         <div class="recommendation">
-                            <span class="insight-icon">✦</span>
+
+                            <span class="insight-icon">
+                                ✦
+                            </span>
+
                             <span>
                                 Focus on explaining concepts clearly
                                 with practical examples.
                             </span>
+
                         </div>
+
                     </div>
+
                 {% endif %}
+
             </section>
 
         </aside>
+
     </main>
 
+
+    <!-- FOOTER -->
+
     <footer class="dashboard-footer">
+
         IntervAI · Your personal interview practice workspace
+
     </footer>
+
 </div>
 
-<!-- CHART DATA -->
+
+<!-- =========================================
+     CHART DATA
+========================================= -->
+
 {% if progress_data %}
+
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-    <script id="progress-data" type="application/json">
+    <script
+        id="progress-data"
+        type="application/json"
+    >
         {{ progress_data|tojson }}
     </script>
 
+
     <script>
+
         let progressChart = null;
 
+
         function getThemeColors() {
-            const root = getComputedStyle(document.documentElement);
+
+            const root =
+                getComputedStyle(
+                    document.documentElement
+                );
+
             return {
-                primary: root.getPropertyValue("--primary").trim(),
-                text: root.getPropertyValue("--text").trim(),
-                muted: root.getPropertyValue("--muted").trim(),
-                border: root.getPropertyValue("--border").trim()
+
+                primary:
+                    root
+                        .getPropertyValue("--primary")
+                        .trim(),
+
+                text:
+                    root
+                        .getPropertyValue("--text")
+                        .trim(),
+
+                muted:
+                    root
+                        .getPropertyValue("--muted")
+                        .trim(),
+
+                border:
+                    root
+                        .getPropertyValue("--border")
+                        .trim()
             };
         }
 
-        function renderProgressChart() {
-            const dataElement =
-                document.getElementById("progress-data");
-            const canvas =
-                document.getElementById("progressChart");
 
-            if (!dataElement || !canvas ||
-                typeof Chart === "undefined") {
+        function renderProgressChart() {
+
+            const dataElement =
+                document.getElementById(
+                    "progress-data"
+                );
+
+            const canvas =
+                document.getElementById(
+                    "progressChart"
+                );
+
+
+            if (
+                !dataElement ||
+                !canvas ||
+                typeof Chart === "undefined"
+            ) {
                 return;
             }
 
+
             const progressData =
-                JSON.parse(dataElement.textContent);
-            const colors = getThemeColors();
+                JSON.parse(
+                    dataElement.textContent
+                );
+
+
+            const colors =
+                getThemeColors();
+
 
             if (progressChart) {
                 progressChart.destroy();
             }
 
-            progressChart = new Chart(canvas, {
-                type: "line",
-                data: {
-                    labels: progressData.map(item => item.label),
-                    datasets: [{
-                        label: "Interview Score",
-                        data: progressData.map(item => item.score),
-                        borderColor: colors.primary,
-                        backgroundColor: colors.primary,
-                        pointBackgroundColor: colors.primary,
-                        pointBorderColor: document.documentElement.classList
-                            .contains("dark-mode") ? "#182538" : "#ffffff",
-                        pointBorderWidth: 2,
-                        pointRadius: 4,
-                        pointHoverRadius: 7,
-                        pointHitRadius: 12,
-                        borderWidth: 2.5,
-                        tension: 0.35,
-                        fill: false
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    interaction: {
-                        intersect: false,
-                        mode: "index"
+
+            progressChart = new Chart(
+                canvas,
+                {
+
+                    type: "line",
+
+                    data: {
+
+                        labels:
+                            progressData.map(
+                                item => item.label
+                            ),
+
+                        datasets: [
+
+                            {
+
+                                label:
+                                    "Interview Score",
+
+                                data:
+                                    progressData.map(
+                                        item => item.score
+                                    ),
+
+                                borderColor:
+                                    colors.primary,
+
+                                backgroundColor:
+                                    colors.primary,
+
+                                pointBackgroundColor:
+                                    colors.primary,
+
+                                pointBorderColor:
+                                    document.documentElement
+                                        .classList
+                                        .contains(
+                                            "dark-mode"
+                                        )
+                                        ? "#182538"
+                                        : "#ffffff",
+
+                                pointBorderWidth: 2,
+
+                                pointRadius: 4,
+
+                                pointHoverRadius: 7,
+
+                                pointHitRadius: 12,
+
+                                borderWidth: 2.5,
+
+                                tension: 0.35,
+
+                                fill: false
+                            }
+
+                        ]
                     },
-                    plugins: {
-                        legend: {
-                            display: false
+
+
+                    options: {
+
+                        responsive: true,
+
+                        maintainAspectRatio: false,
+
+
+                        interaction: {
+
+                            intersect: false,
+
+                            mode: "index"
                         },
-                        tooltip: {
-                            backgroundColor:
-                                document.documentElement.classList
-                                    .contains("dark-mode")
-                                    ? "#182538" : "#142B4A",
-                            titleColor: "#ffffff",
-                            bodyColor: "#ffffff",
-                            padding: 12,
-                            cornerRadius: 10,
-                            displayColors: false,
-                            callbacks: {
-                                label: function(context) {
-                                    return "Score: " +
-                                        context.parsed.y + "/100";
+
+
+                        plugins: {
+
+                            legend: {
+
+                                display: false
+                            },
+
+
+                            tooltip: {
+
+                                backgroundColor:
+                                    document.documentElement
+                                        .classList
+                                        .contains(
+                                            "dark-mode"
+                                        )
+                                        ? "#182538"
+                                        : "#142B4A",
+
+                                titleColor: "#ffffff",
+
+                                bodyColor: "#ffffff",
+
+                                padding: 12,
+
+                                cornerRadius: 10,
+
+                                displayColors: false,
+
+
+                                callbacks: {
+
+                                    label:
+                                        function (context) {
+
+                                            return (
+                                                "Score: " +
+                                                context.parsed.y +
+                                                "/100"
+                                            );
+
+                                        }
+
                                 }
+
                             }
-                        }
-                    },
-                    scales: {
-                        x: {
-                            ticks: {
-                                color: colors.muted,
-                                maxRotation: 0,
-                                autoSkip: true,
-                                padding: 8
-                            },
-                            grid: {
-                                display: false
-                            },
-                            border: {
-                                display: false
-                            }
+
                         },
-                        y: {
-                            min: 0,
-                            max: 100,
-                            ticks: {
-                                stepSize: 20,
-                                color: colors.muted,
-                                padding: 8
+
+
+                        scales: {
+
+                            x: {
+
+                                ticks: {
+
+                                    color:
+                                        colors.muted,
+
+                                    maxRotation: 0,
+
+                                    autoSkip: true,
+
+                                    padding: 8
+
+                                },
+
+                                grid: {
+
+                                    display: false
+                                },
+
+                                border: {
+
+                                    display: false
+                                }
+
                             },
-                            grid: {
-                                color: colors.border,
-                                drawTicks: false
-                            },
-                            border: {
-                                display: false
+
+
+                            y: {
+
+                                min: 0,
+
+                                max: 100,
+
+
+                                ticks: {
+
+                                    stepSize: 20,
+
+                                    color:
+                                        colors.muted,
+
+                                    padding: 8
+
+                                },
+
+
+                                grid: {
+
+                                    color:
+                                        colors.border,
+
+                                    drawTicks: false
+                                },
+
+
+                                border: {
+
+                                    display: false
+                                }
+
                             }
+
                         }
+
                     }
+
                 }
-            });
+            );
         }
+
 
         renderProgressChart();
+
     </script>
+
 {% endif %}
 
-<!-- THEME SYSTEM -->
+
+<!-- =========================================
+     GLOBAL THEME + CURSOR
+========================================= -->
+
 <script>
-    const themeToggle =
-        document.getElementById("themeToggle");
-    const themeIcon =
-        document.getElementById("themeIcon");
-    const themeText =
-        document.getElementById("themeText");
 
-    function updateThemeButton() {
-        const darkMode =
-            document.documentElement.classList
-                .contains("dark-mode");
+    /*
+       Theme is primarily handled by script.js.
+       This only refreshes the dashboard chart
+       when the theme changes.
+    */
 
-        themeIcon.textContent = darkMode ? "☀️" : "🌙";
-        themeText.textContent =
-            darkMode ? "Light Mode" : "Dark Mode";
-    }
-
-    updateThemeButton();
-
-    themeToggle.addEventListener("click", function () {
-        const darkMode =
-            document.documentElement.classList
-                .toggle("dark-mode");
-
-        localStorage.setItem(
-            "intervai-theme",
-            darkMode ? "dark" : "light"
+    const dashboardThemeToggle =
+        document.getElementById(
+            "themeToggle"
         );
 
-        updateThemeButton();
 
-        if (typeof renderProgressChart === "function") {
-            renderProgressChart();
-        }
-    });
+    if (dashboardThemeToggle) {
+
+        dashboardThemeToggle.addEventListener(
+            "click",
+            function () {
+
+                setTimeout(function () {
+
+                    if (
+                        typeof renderProgressChart ===
+                        "function"
+                    ) {
+                        renderProgressChart();
+                    }
+
+                }, 50);
+
+            }
+        );
+
+    }
+
 </script>
+
+
+<!-- =========================================
+     GLOBAL JAVASCRIPT
+========================================= -->
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
 
 </body>
 </html>

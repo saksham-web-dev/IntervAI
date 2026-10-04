@@ -4,9 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>IntervAI - AI Interview Simulator</title>
+    <title>IntervAI — AI Interview Simulator</title>
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
 
     <script>
         (function () {
@@ -16,23 +19,1231 @@
         })();
     </script>
 
+    <style>
+        /* =========================================================
+           INTERVAI PREMIUM LANDING PAGE
+        ========================================================== */
+
+        :root {
+            --landing-bg: #f7f8fc;
+            --landing-surface: #ffffff;
+            --landing-surface-soft: #f4f5fb;
+            --landing-text: #111827;
+            --landing-muted: #667085;
+            --landing-border: #e7e9f0;
+            --landing-primary: #6c5ce7;
+            --landing-primary-2: #8b5cf6;
+            --landing-glow: rgba(108, 92, 231, 0.22);
+        }
+
+        html.dark-mode {
+            --landing-bg: #070b16;
+            --landing-surface: #0e1423;
+            --landing-surface-soft: #131b2e;
+            --landing-text: #f8fafc;
+            --landing-muted: #9aa7bd;
+            --landing-border: #202b40;
+            --landing-primary: #8b7cff;
+            --landing-primary-2: #a78bfa;
+            --landing-glow: rgba(139, 124, 255, 0.24);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--landing-bg);
+            color: var(--landing-text);
+        }
+
+        /* =========================================================
+           NAVBAR
+        ========================================================== */
+
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+
+            border-bottom: 1px solid var(--landing-border);
+
+            background: color-mix(
+                in srgb,
+                var(--landing-bg) 88%,
+                transparent
+            );
+
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+
+        .navbar .brand {
+            transition: transform 0.2s ease;
+        }
+
+        .navbar .brand:hover {
+            transform: translateY(-1px);
+        }
+
+        .navbar .brand-icon {
+            filter: drop-shadow(
+                0 5px 12px var(--landing-glow)
+            );
+        }
+
+        .navbar .brand-name {
+            letter-spacing: -0.7px;
+        }
+
+        .nav-links a {
+            position: relative;
+            transition: color 0.2s ease;
+        }
+
+        .nav-links a::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            bottom: -7px;
+            width: 0;
+            height: 2px;
+            border-radius: 999px;
+            background: var(--landing-primary);
+            transform: translateX(-50%);
+            transition: width 0.2s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--landing-primary);
+        }
+
+        .nav-links a:hover::after {
+            width: 70%;
+        }
+
+        /* =========================================================
+           HERO
+        ========================================================== */
+
+        .hero {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+
+            min-height: 690px;
+
+            padding-top: 105px;
+            padding-bottom: 105px;
+
+            background:
+                radial-gradient(
+                    circle at 15% 20%,
+                    var(--landing-glow),
+                    transparent 28%
+                ),
+                radial-gradient(
+                    circle at 88% 35%,
+                    rgba(139, 92, 246, 0.12),
+                    transparent 28%
+                ),
+                var(--landing-bg);
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+
+            width: 420px;
+            height: 420px;
+
+            right: -170px;
+            top: 80px;
+
+            border-radius: 50%;
+
+            background: var(--landing-glow);
+            filter: blur(90px);
+            opacity: 0.7;
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+
+            width: 300px;
+            height: 300px;
+
+            left: -130px;
+            bottom: 0;
+
+            border-radius: 50%;
+
+            background: rgba(139, 92, 246, 0.10);
+            filter: blur(80px);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+
+            padding: 8px 13px;
+
+            border: 1px solid rgba(108, 92, 231, 0.18);
+            border-radius: 999px;
+
+            background: var(--landing-surface);
+
+            box-shadow:
+                0 8px 25px rgba(15, 23, 42, 0.05),
+                inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+
+            color: var(--landing-primary);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.2px;
+        }
+
+        .hero h1 {
+            max-width: 680px;
+
+            margin-top: 22px;
+            margin-bottom: 22px;
+
+            font-size: clamp(48px, 6vw, 78px);
+            line-height: 0.99;
+            letter-spacing: -4px;
+        }
+
+        .hero h1 span {
+            background: linear-gradient(
+                100deg,
+                var(--landing-primary),
+                var(--landing-primary-2)
+            );
+
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-content > p {
+            max-width: 620px;
+
+            color: var(--landing-muted);
+
+            font-size: 17px;
+            line-height: 1.75;
+        }
+
+        .hero-buttons {
+            margin-top: 30px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .hero-buttons a {
+            transition:
+                transform 0.2s ease,
+                box-shadow 0.2s ease,
+                border-color 0.2s ease;
+        }
+
+        .hero-buttons .primary-btn {
+            box-shadow:
+                0 12px 28px var(--landing-glow);
+        }
+
+        .hero-buttons .primary-btn:hover {
+            transform: translateY(-3px);
+            box-shadow:
+                0 18px 35px var(--landing-glow);
+        }
+
+        .hero-buttons .secondary-btn {
+            border: 1px solid var(--landing-border);
+            background: var(--landing-surface);
+        }
+
+        .hero-buttons .secondary-btn:hover {
+            transform: translateY(-3px);
+            border-color: var(--landing-primary);
+        }
+
+        /* =========================================================
+           HERO PRODUCT CARD
+        ========================================================== */
+
+        .hero-card {
+            position: relative;
+
+            border: 1px solid var(--landing-border) !important;
+            border-radius: 24px !important;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    var(--landing-surface),
+                    var(--landing-surface-soft)
+                ) !important;
+
+            box-shadow:
+                0 30px 80px rgba(15, 23, 42, 0.12),
+                0 0 60px var(--landing-glow);
+
+            transform: rotate(1.2deg);
+            transition:
+                transform 0.35s ease,
+                box-shadow 0.35s ease;
+        }
+
+        .hero-card:hover {
+            transform: rotate(0deg) translateY(-6px);
+
+            box-shadow:
+                0 35px 90px rgba(15, 23, 42, 0.16),
+                0 0 75px var(--landing-glow);
+        }
+
+        .hero-card::before {
+            content: "";
+            position: absolute;
+
+            top: -1px;
+            left: 12%;
+            right: 12%;
+
+            height: 2px;
+
+            border-radius: 999px;
+
+            background: linear-gradient(
+                90deg,
+                transparent,
+                var(--landing-primary),
+                transparent
+            );
+        }
+
+        .card-header {
+            padding-bottom: 15px !important;
+            border-bottom-color: var(--landing-border) !important;
+        }
+
+        .card-header > span:first-child {
+            font-weight: 850;
+            letter-spacing: -0.3px;
+        }
+
+        .status {
+            color: #22c55e !important;
+        }
+
+        .question-box {
+            border-color: var(--landing-border) !important;
+            background: var(--landing-surface) !important;
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.01);
+        }
+
+        .question-label {
+            color: var(--landing-primary) !important;
+        }
+
+        .question-box h3 {
+            line-height: 1.5;
+        }
+
+        .answer-placeholder {
+            border-color: var(--landing-border) !important;
+            background: var(--landing-surface-soft) !important;
+            color: var(--landing-muted) !important;
+        }
+
+        .score-preview {
+            border-color: var(--landing-border) !important;
+            background: var(--landing-surface) !important;
+        }
+
+        .ai-icon {
+            box-shadow:
+                0 8px 20px var(--landing-glow);
+        }
+
+        /* =========================================================
+           SECTION COMMON
+        ========================================================== */
+
+        .landing-section {
+            position: relative;
+
+            width: min(1180px, calc(100% - 40px));
+            margin: 0 auto;
+
+            padding: 105px 0;
+        }
+
+        .section-heading {
+            max-width: 720px;
+            margin: 0 auto 52px;
+            text-align: center;
+        }
+
+        .section-eyebrow {
+            display: inline-block;
+
+            margin-bottom: 11px;
+
+            color: var(--landing-primary);
+
+            font-size: 12px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1.3px;
+        }
+
+        .section-heading h2 {
+            margin: 0;
+
+            font-size: clamp(30px, 4vw, 43px);
+            line-height: 1.12;
+            letter-spacing: -1.5px;
+        }
+
+        .section-heading p {
+            margin: 14px auto 0;
+
+            color: var(--landing-muted);
+
+            font-size: 15px;
+            line-height: 1.75;
+        }
+
+        /* =========================================================
+           HOW IT WORKS
+        ========================================================== */
+
+        #how-it-works {
+            border-top: 1px solid var(--landing-border);
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 17px;
+        }
+
+        .step-card {
+            position: relative;
+
+            padding: 27px 23px 26px;
+
+            border: 1px solid var(--landing-border);
+            border-radius: 19px;
+
+            background: var(--landing-surface);
+
+            overflow: hidden;
+
+            transition:
+                transform 0.25s ease,
+                border-color 0.25s ease,
+                box-shadow 0.25s ease;
+        }
+
+        .step-card::after {
+            content: "";
+
+            position: absolute;
+
+            width: 120px;
+            height: 120px;
+
+            right: -65px;
+            bottom: -65px;
+
+            border-radius: 50%;
+
+            background: var(--landing-glow);
+            filter: blur(20px);
+
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .step-card:hover {
+            transform: translateY(-7px);
+            border-color: rgba(108, 92, 231, 0.4);
+
+            box-shadow:
+                0 20px 45px rgba(15, 23, 42, 0.08);
+        }
+
+        .step-card:hover::after {
+            opacity: 1;
+        }
+
+        .step-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            margin-bottom: 20px;
+        }
+
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            width: 42px;
+            height: 42px;
+
+            border-radius: 12px;
+
+            background: var(--landing-surface-soft);
+            border: 1px solid var(--landing-border);
+
+            color: var(--landing-primary);
+
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        .step-icon {
+            font-size: 24px;
+        }
+
+        .step-card h3 {
+            margin: 0 0 9px;
+
+            font-size: 18px;
+            letter-spacing: -0.3px;
+        }
+
+        .step-card p {
+            margin: 0;
+
+            color: var(--landing-muted);
+
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* =========================================================
+           ABOUT
+        ========================================================== */
+
+        .about-section {
+            border-top: 1px solid var(--landing-border);
+            border-bottom: 1px solid var(--landing-border);
+
+            background:
+                radial-gradient(
+                    circle at 80% 50%,
+                    var(--landing-glow),
+                    transparent 32%
+                );
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 0.95fr;
+            gap: 70px;
+            align-items: center;
+        }
+
+        .about-content .section-eyebrow {
+            margin-bottom: 12px;
+        }
+
+        .about-content h2 {
+            margin: 0 0 18px;
+
+            font-size: clamp(30px, 4vw, 43px);
+            line-height: 1.12;
+            letter-spacing: -1.5px;
+        }
+
+        .about-content > p {
+            margin: 0 0 14px;
+
+            color: var(--landing-muted);
+
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        .about-points {
+            display: grid;
+            gap: 11px;
+            margin-top: 27px;
+        }
+
+        .about-point {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+
+            padding: 13px 15px;
+
+            border: 1px solid var(--landing-border);
+            border-radius: 13px;
+
+            background: var(--landing-surface);
+
+            transition:
+                transform 0.2s ease,
+                border-color 0.2s ease;
+        }
+
+        .about-point:hover {
+            transform: translateX(4px);
+            border-color: rgba(108, 92, 231, 0.35);
+        }
+
+        .about-point-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            width: 25px;
+            height: 25px;
+
+            flex-shrink: 0;
+
+            border-radius: 8px;
+
+            background: rgba(34, 197, 94, 0.1);
+            color: #16a34a;
+
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        .about-point strong {
+            display: block;
+            margin-bottom: 2px;
+            font-size: 13px;
+        }
+
+        .about-point span:last-child {
+            color: var(--landing-muted);
+            font-size: 12px;
+        }
+
+        /* =========================================================
+           ANALYSIS VISUAL
+        ========================================================== */
+
+        .about-visual {
+            position: relative;
+
+            padding: 25px;
+
+            border: 1px solid var(--landing-border);
+            border-radius: 24px;
+
+            background: var(--landing-surface);
+
+            box-shadow:
+                0 25px 65px rgba(15, 23, 42, 0.10),
+                0 0 55px var(--landing-glow);
+        }
+
+        .about-visual::before {
+            content: "";
+
+            position: absolute;
+
+            top: 0;
+            left: 15%;
+            right: 15%;
+
+            height: 2px;
+
+            border-radius: 999px;
+
+            background: linear-gradient(
+                90deg,
+                transparent,
+                var(--landing-primary),
+                transparent
+            );
+        }
+
+        .analysis-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            margin-bottom: 22px;
+        }
+
+        .analysis-title {
+            font-size: 14px;
+            font-weight: 850;
+        }
+
+        .analysis-status {
+            padding: 5px 9px;
+
+            border-radius: 999px;
+
+            background: rgba(34, 197, 94, 0.10);
+            color: #16a34a;
+
+            font-size: 10px;
+            font-weight: 850;
+        }
+
+        .analysis-main-score {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+
+            margin-bottom: 25px;
+            padding: 17px;
+
+            border: 1px solid var(--landing-border);
+            border-radius: 15px;
+
+            background: var(--landing-surface-soft);
+        }
+
+        .score-ring {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            width: 78px;
+            height: 78px;
+
+            flex-shrink: 0;
+
+            border-radius: 50%;
+
+            background:
+                radial-gradient(
+                    circle,
+                    var(--landing-surface) 58%,
+                    transparent 60%
+                ),
+                conic-gradient(
+                    var(--landing-primary) 78%,
+                    var(--landing-border) 0
+                );
+
+            color: var(--landing-primary);
+            font-size: 20px;
+            font-weight: 900;
+        }
+
+        .score-info small {
+            display: block;
+
+            margin-bottom: 4px;
+
+            color: var(--landing-muted);
+            font-size: 11px;
+        }
+
+        .score-info strong {
+            font-size: 16px;
+        }
+
+        .analysis-item {
+            margin-bottom: 17px;
+        }
+
+        .analysis-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .analysis-top {
+            display: flex;
+            justify-content: space-between;
+
+            margin-bottom: 7px;
+
+            font-size: 11px;
+            font-weight: 750;
+        }
+
+        .analysis-top span:last-child {
+            color: var(--landing-muted);
+        }
+
+        .analysis-bar {
+            height: 7px;
+
+            overflow: hidden;
+
+            border-radius: 999px;
+
+            background: var(--landing-border);
+        }
+
+        .analysis-fill {
+            height: 100%;
+
+            border-radius: inherit;
+
+            background: linear-gradient(
+                90deg,
+                var(--landing-primary),
+                var(--landing-primary-2)
+            );
+        }
+
+        /* =========================================================
+           FEATURES
+        ========================================================== */
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 17px;
+        }
+
+        .feature-card {
+            position: relative;
+
+            padding: 27px;
+
+            border: 1px solid var(--landing-border);
+            border-radius: 19px;
+
+            background: var(--landing-surface);
+
+            overflow: hidden;
+
+            transition:
+                transform 0.25s ease,
+                border-color 0.25s ease,
+                box-shadow 0.25s ease;
+        }
+
+        .feature-card::before {
+            content: "";
+
+            position: absolute;
+
+            top: 0;
+            left: 0;
+
+            width: 100%;
+            height: 2px;
+
+            background: linear-gradient(
+                90deg,
+                transparent,
+                var(--landing-primary),
+                transparent
+            );
+
+            opacity: 0;
+
+            transition: opacity 0.25s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-6px);
+
+            border-color: rgba(108, 92, 231, 0.35);
+
+            box-shadow:
+                0 20px 45px rgba(15, 23, 42, 0.08);
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+
+        .feature-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            width: 48px;
+            height: 48px;
+
+            margin-bottom: 17px;
+
+            border: 1px solid rgba(108, 92, 231, 0.13);
+            border-radius: 13px;
+
+            background: var(--landing-surface-soft);
+
+            font-size: 22px;
+        }
+
+        .feature-card h3 {
+            margin: 0 0 8px;
+
+            font-size: 17px;
+            letter-spacing: -0.2px;
+        }
+
+        .feature-card p {
+            margin: 0;
+
+            color: var(--landing-muted);
+
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* =========================================================
+           FUTURE SCOPE
+        ========================================================== */
+
+        .future-box {
+            padding: 32px;
+
+            border: 1px solid var(--landing-border);
+            border-radius: 23px;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    var(--landing-surface),
+                    var(--landing-surface-soft)
+                );
+        }
+
+        .future-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .future-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            padding: 14px;
+
+            border: 1px solid var(--landing-border);
+            border-radius: 13px;
+
+            background: var(--landing-surface);
+
+            transition:
+                transform 0.2s ease,
+                border-color 0.2s ease;
+        }
+
+        .future-item:hover {
+            transform: translateY(-3px);
+            border-color: rgba(108, 92, 231, 0.35);
+        }
+
+        .future-item-icon {
+            font-size: 20px;
+        }
+
+        .future-item span:last-child {
+            font-size: 12px;
+            font-weight: 750;
+        }
+
+        /* =========================================================
+           CTA
+        ========================================================== */
+
+        .cta-section {
+            position: relative;
+            isolation: isolate;
+
+            width: min(1180px, calc(100% - 40px));
+
+            margin: 0 auto 75px;
+
+            padding: 70px 25px;
+
+            overflow: hidden;
+
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 27px;
+
+            background:
+                radial-gradient(
+                    circle at 15% 30%,
+                    rgba(255,255,255,0.13),
+                    transparent 25%
+                ),
+                radial-gradient(
+                    circle at 85% 70%,
+                    rgba(255,255,255,0.10),
+                    transparent 25%
+                ),
+                linear-gradient(
+                    135deg,
+                    #6252d8,
+                    #7c5ce8,
+                    #8b5cf6
+                );
+
+            color: #ffffff;
+
+            box-shadow:
+                0 25px 60px rgba(108, 92, 231, 0.25);
+        }
+
+        .cta-section::before {
+            content: "";
+
+            position: absolute;
+            z-index: -1;
+
+            width: 250px;
+            height: 250px;
+
+            right: -90px;
+            top: -120px;
+
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 50%;
+        }
+
+        .cta-section h2 {
+            margin: 0;
+
+            font-size: clamp(28px, 4vw, 42px);
+            line-height: 1.15;
+            letter-spacing: -1.3px;
+        }
+
+        .cta-section p {
+            max-width: 650px;
+
+            margin: 13px auto 27px;
+
+            color: rgba(255,255,255,0.82);
+
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .cta-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            padding: 13px 22px;
+
+            border-radius: 11px;
+
+            background: #ffffff;
+            color: #17122d;
+
+            font-size: 13px;
+            font-weight: 900;
+
+            box-shadow:
+                0 10px 25px rgba(0,0,0,0.15);
+
+            transition:
+                transform 0.2s ease,
+                box-shadow 0.2s ease;
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-3px);
+
+            box-shadow:
+                0 15px 30px rgba(0,0,0,0.20);
+        }
+
+        /* =========================================================
+           FOOTER
+        ========================================================== */
+
+        .landing-footer {
+            padding: 28px 20px 36px;
+
+            border-top: 1px solid var(--landing-border);
+
+            text-align: center;
+
+            color: var(--landing-muted);
+
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .landing-footer strong {
+            color: var(--landing-text);
+        }
+
+        /* =========================================================
+           RESPONSIVE
+        ========================================================== */
+
+        @media (max-width: 1050px) {
+
+            .steps-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .about-grid {
+                grid-template-columns: 1fr;
+                gap: 45px;
+            }
+
+            .feature-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .future-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .hero h1 {
+                font-size: clamp(45px, 7vw, 68px);
+            }
+        }
+
+        @media (max-width: 760px) {
+
+            .navbar {
+                position: relative;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .hero {
+                min-height: auto;
+
+                padding-top: 70px;
+                padding-bottom: 75px;
+            }
+
+            .hero h1 {
+                font-size: clamp(42px, 13vw, 60px);
+                letter-spacing: -3px;
+            }
+
+            .hero-content > p {
+                font-size: 15px;
+            }
+
+            .hero-card {
+                transform: none !important;
+                margin-top: 20px;
+            }
+
+            .landing-section {
+                width: calc(100% - 28px);
+                padding: 75px 0;
+            }
+
+            .steps-grid,
+            .feature-grid,
+            .future-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .about-visual {
+                padding: 20px;
+            }
+
+            .cta-section {
+                width: calc(100% - 28px);
+                padding: 50px 20px;
+                margin-bottom: 55px;
+            }
+        }
+
+        @media (max-width: 480px) {
+
+            .hero-buttons {
+                flex-direction: column;
+            }
+
+            .hero-buttons a {
+                width: 100%;
+                text-align: center;
+            }
+
+            .analysis-main-score {
+                gap: 13px;
+            }
+
+            .score-ring {
+                width: 67px;
+                height: 67px;
+                font-size: 17px;
+            }
+
+            .future-item {
+                padding: 13px;
+            }
+        }
+
+    </style>
+
 </head>
 
 <body>
 
+    <!-- =========================================================
+         NAVIGATION
+    ========================================================== -->
+
     <nav class="navbar">
+
         <a href="/" class="brand" aria-label="IntervAI Home">
-            <img src="{{ url_for('static', filename='images/intervai-icon.png') }}" alt="IntervAI" class="brand-icon">
-            <span class="brand-name">Interv<span>AI</span></span>
+
+            <img
+                src="{{ url_for('static', filename='images/intervai-icon.png') }}"
+                alt="IntervAI"
+                class="brand-icon"
+            >
+
+            <span class="brand-name">
+                Interv<span>AI</span>
+            </span>
+
         </a>
 
+
         <div class="nav-links">
-            <a href="/">Home</a>
-            <a href="#">About</a>
-            <a href="#">How It Works</a>
+
+            <a href="#home">
+                Home
+            </a>
+
+            <a href="#about">
+                About
+            </a>
+
+            <a href="#how-it-works">
+                How It Works
+            </a>
+
         </div>
-    
-        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+
+
+        <button
+            class="theme-toggle"
+            id="themeToggle"
+            type="button"
+            aria-label="Switch to dark mode"
+            title="Switch to dark mode"
+        >
             <span id="themeIcon">🌙</span>
             <span id="themeText">Dark</span>
         </button>
@@ -40,53 +1251,83 @@
     </nav>
 
 
-    <main class="hero">
+    <!-- =========================================================
+         HERO
+    ========================================================== -->
+
+    <main class="hero" id="home">
 
         <div class="hero-content">
 
             <div class="badge">
-                🤖 AI-Powered Interview Practice
+                <span>✦</span>
+                AI-Powered Interview Practice
             </div>
+
 
             <h1>
                 Prepare Smarter.<br>
                 <span>Interview Better.</span>
             </h1>
 
+
             <p>
-                Practice realistic technical and HR interviews with IntervAI.
-                Get AI-powered feedback, performance scores, and personalized
-                recommendations to improve your interview skills.
+                Practice realistic technical and HR interviews with
+                IntervAI. Get structured answer evaluation, performance
+                scores, actionable feedback and personalized recommendations
+                to become more interview-ready.
             </p>
 
+
             <div class="hero-buttons">
-                <a href="/setup" class="primary-btn">
+
+                <a
+                    href="/setup"
+                    class="primary-btn"
+                >
                     Start Interview →
                 </a>
 
-                <a href="#" class="secondary-btn">
-                    Learn More
+                <a
+                    href="#how-it-works"
+                    class="secondary-btn"
+                >
+                    Explore IntervAI
                 </a>
+
             </div>
 
         </div>
 
 
+        <!-- Product Preview -->
+
         <div class="hero-card">
 
             <div class="card-header">
-                <span>IntervAI</span>
-                <span class="status">● Ready</span>
+
+                <span>
+                    IntervAI
+                </span>
+
+                <span class="status">
+                    ● Ready
+                </span>
+
             </div>
+
 
             <div class="question-box">
 
-                <p class="question-label">INTERVIEW QUESTION</p>
+                <p class="question-label">
+                    INTERVIEW QUESTION
+                </p>
 
                 <h3>
                     Tell me about yourself and your
                     experience with Python.
                 </h3>
+
 
                 <div class="answer-placeholder">
                     Your answer will be analyzed by AI...
@@ -94,12 +1335,21 @@
 
             </div>
 
+
             <div class="score-preview">
 
                 <div>
-                    <small>AI Evaluation</small>
-                    <strong>Waiting...</strong>
+
+                    <small>
+                        AI Evaluation
+                    </small>
+
+                    <strong>
+                        Ready to analyze
+                    </strong>
+
                 </div>
+
 
                 <div class="ai-icon">
                     ✨
@@ -111,40 +1361,730 @@
 
     </main>
 
+    <!-- =========================================================
+         HOW IT WORKS
+    ========================================================== -->
 
-    <section class="features">
+    <section
+        class="landing-section"
+        id="how-it-works"
+    >
 
-        <h2>Everything You Need to Prepare</h2>
+        <div class="section-heading">
 
-        <div class="feature-grid">
+            <span class="section-eyebrow">
+                Simple Process
+            </span>
 
-            <div class="feature-card">
-                <div class="feature-icon">🎯</div>
-                <h3>Role-Based Questions</h3>
+            <h2>
+                How IntervAI Works
+            </h2>
+
+            <p>
+                Go from interview setup to actionable feedback
+                in four simple steps.
+            </p>
+
+        </div>
+
+
+        <div class="steps-grid">
+
+            <div class="step-card">
+
+                <div class="step-top">
+
+                    <span class="step-number">
+                        01
+                    </span>
+
+                    <span class="step-icon">
+                        🎯
+                    </span>
+
+                </div>
+
+                <h3>
+                    Choose Interview
+                </h3>
+
                 <p>
-                    Practice questions based on your selected job role.
+                    Select your job role, interview type,
+                    difficulty level and number of questions.
                 </p>
+
             </div>
 
-            <div class="feature-card">
-                <div class="feature-icon">🧠</div>
-                <h3>AI Evaluation</h3>
+
+            <div class="step-card">
+
+                <div class="step-top">
+
+                    <span class="step-number">
+                        02
+                    </span>
+
+                    <span class="step-icon">
+                        💬
+                    </span>
+
+                </div>
+
+                <h3>
+                    Answer Questions
+                </h3>
+
                 <p>
-                    Get your answers analyzed using AI and NLP techniques.
+                    Respond to realistic technical or HR
+                    questions in a focused mock interview.
                 </p>
+
             </div>
 
-            <div class="feature-card">
-                <div class="feature-icon">📊</div>
-                <h3>Performance Analysis</h3>
+
+            <div class="step-card">
+
+                <div class="step-top">
+
+                    <span class="step-number">
+                        03
+                    </span>
+
+                    <span class="step-icon">
+                        🧠
+                    </span>
+
+                </div>
+
+                <h3>
+                    AI Evaluation
+                </h3>
+
                 <p>
-                    Understand your strengths, weaknesses and progress.
+                    Your response is analyzed using NLP,
+                    keyword coverage and text similarity.
                 </p>
+
+            </div>
+
+
+            <div class="step-card">
+
+                <div class="step-top">
+
+                    <span class="step-number">
+                        04
+                    </span>
+
+                    <span class="step-icon">
+                        📊
+                    </span>
+
+                </div>
+
+                <h3>
+                    Track & Improve
+                </h3>
+
+                <p>
+                    Review your score, feedback, strengths,
+                    weaknesses and interview history.
+                </p>
+
             </div>
 
         </div>
 
     </section>
+
+
+    <!-- =========================================================
+         ABOUT
+    ========================================================== -->
+
+    <section
+        class="landing-section about-section"
+        id="about"
+    >
+
+        <div class="about-grid">
+
+            <div class="about-content">
+
+                <span class="section-eyebrow">
+                    About IntervAI
+                </span>
+
+
+                <h2>
+                    Your Personal Interview Practice Platform
+                </h2>
+
+
+                <p>
+                    IntervAI is a web-based interview simulator designed
+                    to help students and job seekers practice technical
+                    and HR interviews in a structured environment.
+                </p>
+
+
+                <p>
+                    Instead of simply providing questions, IntervAI
+                    evaluates submitted answers and provides performance
+                    scores, feedback, improvement areas and recommendations.
+                </p>
+
+
+                <p>
+                    The current evaluation system combines NLP techniques
+                    such as TF-IDF and cosine similarity with keyword-based
+                    analysis and rule-based scoring for text responses.
+                </p>
+
+
+                <div class="about-points">
+
+                    <div class="about-point">
+
+                        <span class="about-point-icon">
+                            ✓
+                        </span>
+
+                        <div>
+
+                            <strong>
+                                Role-Based Practice
+                            </strong>
+
+                            <span>
+                                Practice questions according to your selected role.
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="about-point">
+
+                        <span class="about-point-icon">
+                            ✓
+                        </span>
+
+                        <div>
+
+                            <strong>
+                                Structured Evaluation
+                            </strong>
+
+                            <span>
+                                Analyze relevance, keywords, length and completeness.
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="about-point">
+
+                        <span class="about-point-icon">
+                            ✓
+                        </span>
+
+                        <div>
+
+                            <strong>
+                                Progress Tracking
+                            </strong>
+
+                            <span>
+                                Keep a history of completed interview sessions.
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Analysis Preview -->
+
+            <div class="about-visual">
+
+                <div class="analysis-header">
+
+                    <span class="analysis-title">
+                        Answer Analysis
+                    </span>
+
+                    <span class="analysis-status">
+                        ● Analysis Ready
+                    </span>
+
+                </div>
+
+
+                <div class="analysis-main-score">
+
+                    <div class="score-ring">
+                        78
+                    </div>
+
+                    <div class="score-info">
+
+                        <small>
+                            Overall Answer Score
+                        </small>
+
+                        <strong>
+                            Good Performance
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="analysis-item">
+
+                    <div class="analysis-top">
+
+                        <span>
+                            Relevance
+                        </span>
+
+                        <span>
+                            82%
+                        </span>
+
+                    </div>
+
+                    <div class="analysis-bar">
+
+                        <div
+                            class="analysis-fill"
+                            style="width:82%"
+                        ></div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="analysis-item">
+
+                    <div class="analysis-top">
+
+                        <span>
+                            Keyword Coverage
+                        </span>
+
+                        <span>
+                            74%
+                        </span>
+
+                    </div>
+
+                    <div class="analysis-bar">
+
+                        <div
+                            class="analysis-fill"
+                            style="width:74%"
+                        ></div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="analysis-item">
+
+                    <div class="analysis-top">
+
+                        <span>
+                            Completeness
+                        </span>
+
+                        <span>
+                            68%
+                        </span>
+
+                    </div>
+
+                    <div class="analysis-bar">
+
+                        <div
+                            class="analysis-fill"
+                            style="width:68%"
+                        ></div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="analysis-item">
+
+                    <div class="analysis-top">
+
+                        <span>
+                            Answer Quality
+                        </span>
+
+                        <span>
+                            78%
+                        </span>
+
+                    </div>
+
+                    <div class="analysis-bar">
+
+                        <div
+                            class="analysis-fill"
+                            style="width:78%"
+                        ></div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================================================
+         FEATURES
+    ========================================================== -->
+
+    <section
+        class="landing-section"
+        id="features"
+    >
+
+        <div class="section-heading">
+
+            <span class="section-eyebrow">
+                Platform Features
+            </span>
+
+            <h2>
+                Everything You Need to Prepare
+            </h2>
+
+            <p>
+                Practice, evaluate, learn and track your interview
+                preparation from one platform.
+            </p>
+
+        </div>
+
+
+        <div class="feature-grid">
+
+            <div class="feature-card">
+
+                <div class="feature-icon">
+                    🎯
+                </div>
+
+                <h3>
+                    Role-Based Questions
+                </h3>
+
+                <p>
+                    Practice questions based on your selected
+                    job role and interview requirements.
+                </p>
+
+            </div>
+
+
+            <div class="feature-card">
+
+                <div class="feature-icon">
+                    🧠
+                </div>
+
+                <h3>
+                    AI & NLP Evaluation
+                </h3>
+
+                <p>
+                    Evaluate responses using text similarity,
+                    keyword coverage and structured scoring.
+                </p>
+
+            </div>
+
+
+            <div class="feature-card">
+
+                <div class="feature-icon">
+                    📊
+                </div>
+
+                <h3>
+                    Performance Analysis
+                </h3>
+
+                <p>
+                    Understand your score, strengths,
+                    weaknesses and areas for improvement.
+                </p>
+
+            </div>
+
+
+            <div class="feature-card">
+
+                <div class="feature-icon">
+                    💬
+                </div>
+
+                <h3>
+                    Technical & HR Interviews
+                </h3>
+
+                <p>
+                    Prepare for different interview formats
+                    based on your preparation goals.
+                </p>
+
+            </div>
+
+
+            <div class="feature-card">
+
+                <div class="feature-icon">
+                    📚
+                </div>
+
+                <h3>
+                    Interview History
+                </h3>
+
+                <p>
+                    Review previous sessions and track your
+                    performance across multiple attempts.
+                </p>
+
+            </div>
+
+
+            <div class="feature-card">
+
+                <div class="feature-icon">
+                    💡
+                </div>
+
+                <h3>
+                    Smart Recommendations
+                </h3>
+
+                <p>
+                    Get actionable suggestions to improve
+                    answer depth, relevance and clarity.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================================================
+         FUTURE SCOPE
+    ========================================================== -->
+
+    <section
+        class="landing-section"
+        id="future-scope"
+    >
+
+        <div class="section-heading">
+
+            <span class="section-eyebrow">
+                Future Scope
+            </span>
+
+            <h2>
+                Built for Future Expansion
+            </h2>
+
+            <p>
+                IntervAI can evolve into a more advanced interview
+                preparation platform with additional AI capabilities.
+            </p>
+
+        </div>
+
+
+        <div class="future-box">
+
+            <div class="future-grid">
+
+                <div class="future-item">
+
+                    <span class="future-item-icon">
+                        🎙️
+                    </span>
+
+                    <span>
+                        Voice Interviews
+                    </span>
+
+                </div>
+
+
+                <div class="future-item">
+
+                    <span class="future-item-icon">
+                        📄
+                    </span>
+
+                    <span>
+                        Resume-Based Questions
+                    </span>
+
+                </div>
+
+
+                <div class="future-item">
+
+                    <span class="future-item-icon">
+                        🔄
+                    </span>
+
+                    <span>
+                        Adaptive Questioning
+                    </span>
+
+                </div>
+
+
+                <div class="future-item">
+
+                    <span class="future-item-icon">
+                        🎥
+                    </span>
+
+                    <span>
+                        Video Analysis
+                    </span>
+
+                </div>
+
+
+                <div class="future-item">
+
+                    <span class="future-item-icon">
+                        🌐
+                    </span>
+
+                    <span>
+                        Multilingual Support
+                    </span>
+
+                </div>
+
+
+                <div class="future-item">
+
+                    <span class="future-item-icon">
+                        🧭
+                    </span>
+
+                    <span>
+                        Personalized Learning
+                    </span>
+
+                </div>
+
+
+                <div class="future-item">
+
+                    <span class="future-item-icon">
+                        ⚡
+                    </span>
+
+                    <span>
+                        Advanced AI Models
+                    </span>
+
+                </div>
+
+
+                <div class="future-item">
+
+                    <span class="future-item-icon">
+                        💼
+                    </span>
+
+                    <span>
+                        Job Portal Integration
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+<!-- =========================================================
+         PRIMARY CTA
+         Placed immediately after the hero for a clearer user flow.
+    ========================================================== -->
+
+    <section class="cta-section">
+
+        <h2>
+            Ready to Test Your Interview Skills?
+        </h2>
+
+        <p>
+            Start a mock interview, answer realistic questions
+            and discover where you can improve.
+        </p>
+
+        <a
+            href="/setup"
+            class="cta-btn"
+        >
+            Start Your Interview →
+        </a>
+
+    </section>
+
+    <!-- =========================================================
+         FOOTER
+    ========================================================== -->
+
+    <footer class="landing-footer">
+
+        <strong>
+            IntervAI
+        </strong>
+
+        · AI-Based Interview Simulator and Performance Analyzer
+
+        <br>
+
+        Built as a college project using Python, Flask,
+        NLP techniques and SQLite.
+
+    </footer>
+
 
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 
