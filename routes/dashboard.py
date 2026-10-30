@@ -1,4 +1,5 @@
-from flask import Blueprint, render_template
+from flask import Blueprint, render_template, session, redirect, url_for, flash
+from auth import login_required
 
 from models.database import (
     get_all_interviews,
@@ -19,10 +20,12 @@ dashboard_bp = Blueprint(
 # =========================================================
 
 @dashboard_bp.route("/dashboard")
+@login_required
 def dashboard():
 
-    interviews = get_all_interviews()
-    statistics = get_interview_statistics()
+    user_id = session.get("user_id")
+    interviews = get_all_interviews(user_id)
+    statistics = get_interview_statistics(user_id)
 
     total_interviews = int(
         statistics["total_interviews"] or 0
@@ -212,9 +215,11 @@ def dashboard():
 # =========================================================
 
 @dashboard_bp.route("/history")
+@login_required
 def interview_history():
 
-    interviews = get_all_interviews()
+    user_id = session.get("user_id")
+    interviews = get_all_interviews(user_id)
 
     return render_template(
         "history.html",
@@ -227,16 +232,19 @@ def interview_history():
 # =========================================================
 
 @dashboard_bp.route("/history/<int:interview_id>")
+@login_required
 def interview_detail(interview_id):
 
+    user_id = session.get("user_id")
     interview, answers = get_interview_with_answers(
-        interview_id
+        interview_id,
+        user_id
     )
 
     if interview is None:
         return render_template(
             "history.html",
-            interviews=get_all_interviews(),
+            interviews=get_all_interviews(user_id),
             error_message="Interview report not found."
         ), 404
 

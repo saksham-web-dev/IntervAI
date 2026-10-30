@@ -2,6 +2,8 @@ from flask import Flask, flash, render_template, request, session, redirect, url
 import random
 import re
 import os
+import logging
+from logging.handlers import RotatingFileHandler
 
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
@@ -14,17 +16,148 @@ from models.database import (
     save_interview_answer,
     get_all_interviews,
     get_interview_with_answers,
-    get_interview_statistics
+    get_interview_statistics,
+    get_user_by_id
 )
-from routes.dashboard import dashboard_bp
+from routes import register_blueprints
+from auth import login_required, get_current_user, init_auth
+
+try:
+    from flask_wtf.csrf import CSRFProtect
+    csrf = CSRFProtect()
+except ImportError:
+    csrf = None
 
 app = Flask(__name__)
 
-# Secret key for Flask sessions
-app.secret_key = os.environ.get("SECRET_KEY", "dev-only-change-me")
+# ==========================================================
+# CONFIGURATION
+# ==========================================================
 
-# Register dashboard routes
-app.register_blueprint(dashboard_bp)
+# Secret key - MUST be set via environment variable in production
+secret_key = os.environ.get("SECRET_KEY")
+if not secret_key:
+    if os.environ.get("RENDER") or os.environ.get("PRODUCTION"):
+        raise RuntimeError("SECRET_KEY environment variable is required in production")
+    secret_key = "dev-only-change-me"
+    app.logger.warning("Using default secret key. Set SECRET_KEY in production!")
+
+app.secret_key = secret_key
+
+# Detect production environment
+is_production = bool(os.environ.get("RENDER") or os.environ.get("PRODUCTION"))
+
+# Session configuration
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SECURE=is_production,  # True in production with HTTPS
+    SESSION_COOKIE_SAMESITE='Lax',
+    PERMANENT_SESSION_LIFETIME=86400 * 30,  # 30 days
+)
+
+# Debug mode - NEVER enable in production
+app.debug = not is_production
+
+# CSRF Protection
+if csrf:
+    csrf.init_app(app)
+
+# Initialize auth module with user loader
+init_auth(get_user_by_id)
+
+# Register all routes
+register_blueprints(app)
+
+
+# ==========================================================
+# LOGGING CONFIGURATION
+# ==========================================================
+
+def setup_logging(app):
+    """Configure application logging."""
+    log_level = logging.INFO if is_production else logging.DEBUG
+    
+    # Clear default handlers
+    app.logger.handlers.clear()
+    
+    # Console handler
+    console_handler = logging.StreamHandler()
+    console_handler.setLevel(log_level)
+    console_format = logging.Formatter(
+        '%(asctime)s %(levelname)s: %(message)s [in %(pathname)s:%(lineno)d]'
+    )
+    console_handler.setFormatter(console_format)
+    app.logger.addHandler(console_handler)
+    
+    # File handler for production
+    if is_production:
+        if not os.path.exists('logs'):
+            os.makedirs('logs')
+        file_handler = RotatingFileHandler(
+            'logs/intervai.log',
+            maxBytes=10240,
+            backupCount=10
+        )
+        file_handler.setLevel(logging.INFO)
+        file_format = logging.Formatter(
+            '%(asctime)s %(levelname)s: %(message)s [in %(pathname)s:%(lineno)d]'
+        )
+        file_handler.setFormatter(file_format)
+        app.logger.addHandler(file_handler)
+    
+    app.logger.setLevel(log_level)
+    app.logger.info('IntervAI startup')
+
+setup_logging(app)
+
+
+# Make current user available in all templates
+@app.context_processor
+def inject_user():
+    return dict(current_user=get_current_user())
+
+
+# ==========================================================
+# ERROR HANDLERS
+# ==========================================================
+
+@app.errorhandler(400)
+def bad_request_error(error):
+    app.logger.warning(f'Bad Request: {error}')
+    return render_template('errors/400.html'), 400
+
+
+@app.errorhandler(401)
+def unauthorized_error(error):
+    app.logger.warning(f'Unauthorized: {error}')
+    return render_template('errors/401.html'), 401
+
+
+@app.errorhandler(403)
+def forbidden_error(error):
+    app.logger.warning(f'Forbidden: {error}')
+    return render_template('errors/403.html'), 403
+
+
+@app.errorhandler(404)
+def not_found_error(error):
+    app.logger.info(f'Not Found: {request.url}')
+    return render_template('errors/404.html'), 404
+
+
+@app.errorhandler(500)
+def internal_error(error):
+    app.logger.error(f'Server Error: {error}', exc_info=True)
+    return render_template('errors/500.html'), 500
+
+
+@app.errorhandler(Exception)
+def handle_exception(error):
+    """Catch-all for unhandled exceptions."""
+    app.logger.exception(f'Unhandled Exception: {error}')
+    if is_production:
+        return render_template('errors/500.html'), 500
+    raise
 
 
 # ==========================================================
@@ -1205,6 +1338,7 @@ def home():
 # ==========================================================
 
 @app.route("/setup")
+@login_required
 def interview_setup():
 
     return render_template("setup.html")
@@ -1215,6 +1349,7 @@ def interview_setup():
 # ==========================================================
 
 @app.route("/interview")
+@login_required
 def interview():
 
     role = request.args.get("role")
@@ -1373,6 +1508,7 @@ def interview():
 # ==========================================================
 
 @app.route("/interview/question")
+@login_required
 def interview_question():
 
     if "questions" not in session or "answers" not in session:
@@ -1397,6 +1533,7 @@ def interview_question():
 # ==========================================================
 
 @app.route("/submit_answer", methods=["POST"])
+@login_required
 def submit_answer():
 
     answer = request.form.get("answer", "").strip()
@@ -1602,7 +1739,8 @@ def submit_answer():
         score=overall_score,
         performance=overall_evaluation.get(
             "performance", "Unknown"
-        )
+        ),
+        user_id=session.get("user_id")
     )
 
     # Save each question's answer and evaluation.

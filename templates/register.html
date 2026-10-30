@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Register - IntervAI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script>
+        (function () {
+            if (localStorage.getItem("intervai-theme") === "dark") {
+                document.documentElement.classList.add("dark-mode");
+            }
+        })();
+    </script>
+
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <a href="/" class="brand" aria-label="IntervAI Home">
+            <img src="{{ url_for('static', filename='images/intervai-icon.png') }}" alt="IntervAI" class="brand-icon">
+            <span class="brand-name">Interv<span>AI</span></span>
+        </a>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+        </div>
+
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+            <span id="themeIcon">🌙</span>
+            <span id="themeText">Dark</span>
+        </button>
+
+    </nav>
+
+
+    <main class="auth-page">
+
+        <div class="auth-container">
+
+            <div class="auth-heading">
+
+                <div class="badge">
+                    🤖 IntervAI
+                </div>
+
+                <h1>Create Your Account</h1>
+
+                <p>
+                    Start practicing interviews with AI-powered feedback today.
+                </p>
+
+            </div>
+
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-messages">
+                        {% for category, message in messages %}
+                            <div class="flash flash-{{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+
+            <form class="auth-card" action="{{ url_for('auth_bp.register') }}" method="POST">
+
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}">
+
+                <div class="form-group">
+
+                    <label for="username">
+                        Username
+                    </label>
+
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="Choose a username"
+                        required
+                        autocomplete="username"
+                        minlength="3"
+                        maxlength="30"
+                        value="{{ request.form.username if request.method == 'POST' else '' }}"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="email">
+                        Email
+                    </label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your email"
+                        required
+                        autocomplete="email"
+                        value="{{ request.form.email if request.method == 'POST' else '' }}"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="password">
+                        Password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Create a password (min 8 characters)"
+                        required
+                        autocomplete="new-password"
+                        minlength="8"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="confirm_password">
+                        Confirm Password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="confirm_password"
+                        name="confirm_password"
+                        placeholder="Confirm your password"
+                        required
+                        autocomplete="new-password"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="target_role">
+                        Target Job Role (Optional)
+                    </label>
+
+                    <select id="target_role" name="target_role">
+
+                        <option value="">
+                            Select your target role
+                        </option>
+
+                        <option value="python-developer"
+                            {% if request.form.target_role == 'python-developer' %}selected{% endif %}>
+                            Python Developer
+                        </option>
+
+                        <option value="web-developer"
+                            {% if request.form.target_role == 'web-developer' %}selected{% endif %}>
+                            Web Developer
+                        </option>
+
+                        <option value="data-analyst"
+                            {% if request.form.target_role == 'data-analyst' %}selected{% endif %}>
+                            Data Analyst
+                        </option>
+
+                        <option value="machine-learning"
+                            {% if request.form.target_role == 'machine-learning' %}selected{% endif %}>
+                            Machine Learning Engineer
+                        </option>
+
+                        <option value="software-developer"
+                            {% if request.form.target_role == 'software-developer' %}selected{% endif %}>
+                            Software Developer
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <button type="submit" class="primary-btn auth-submit">
+                    Create Account →
+                </button>
+
+            </form>
+
+
+            <div class="auth-footer">
+                <p>
+                    Already have an account?
+                    <a href="{{ url_for('auth_bp.login') }}">Sign in</a>
+                </p>
+            </div>
+
+        </div>
+
+    </main>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+
+</html>

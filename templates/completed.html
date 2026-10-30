@@ -31,6 +31,11 @@
     <div class="nav-links">
         <a href="/">Home</a>
         <a href="{{ url_for('dashboard_bp.dashboard') }}">Dashboard</a>
+        {% if current_user %}
+        <a href="{{ url_for('auth_bp.logout') }}" class="secondary-btn" style="padding: 8px 14px; font-size: 13px; margin-left: 12px;">
+            Logout
+        </a>
+        {% endif %}
     </div>
 
     <button class="theme-toggle" id="themeToggle"

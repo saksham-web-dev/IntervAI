@@ -35,11 +35,16 @@
             <span class="brand-name">Interv<span>AI</span></span>
         </a>
 
-        <div class="interview-progress">
+<div class="interview-progress">
             Question {{ question_number }} of {{ total }}
         </div>
 
-    
+        {% if current_user %}
+        <a href="{{ url_for('auth_bp.logout') }}" class="secondary-btn" style="padding: 8px 14px; font-size: 13px; margin-left: 12px;">
+            Logout
+        </a>
+        {% endif %}
+
         <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
             <span id="themeIcon">🌙</span>
             <span id="themeText">Dark</span>
@@ -93,6 +98,8 @@
                 <!-- ANSWER FORM -->
 
                 <form action="/submit_answer" method="POST">
+
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}">
 
 
                     <label for="answer">

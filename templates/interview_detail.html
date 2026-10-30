@@ -680,6 +680,16 @@
 
             <div class="header-actions">
 
+                {% if current_user %}
+                <a
+                    href="{{ url_for('auth_bp.logout') }}"
+                    class="nav-button"
+                    style="margin-right: 10px;"
+                >
+                    Logout
+                </a>
+                {% endif %}
+
                 <a
                     href="{{ url_for('dashboard_bp.interview_history') }}"
                     class="nav-button"

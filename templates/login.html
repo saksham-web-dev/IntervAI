@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login - IntervAI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script>
+        (function () {
+            if (localStorage.getItem("intervai-theme") === "dark") {
+                document.documentElement.classList.add("dark-mode");
+            }
+        })();
+    </script>
+
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <a href="/" class="brand" aria-label="IntervAI Home">
+            <img src="{{ url_for('static', filename='images/intervai-icon.png') }}" alt="IntervAI" class="brand-icon">
+            <span class="brand-name">Interv<span>AI</span></span>
+        </a>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+        </div>
+
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+            <span id="themeIcon">🌙</span>
+            <span id="themeText">Dark</span>
+        </button>
+
+    </nav>
+
+
+    <main class="auth-page">
+
+        <div class="auth-container">
+
+            <div class="auth-heading">
+
+                <div class="badge">
+                    🤖 IntervAI
+                </div>
+
+                <h1>Welcome Back</h1>
+
+                <p>
+                    Sign in to continue your interview preparation journey.
+                </p>
+
+            </div>
+
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-messages">
+                        {% for category, message in messages %}
+                            <div class="flash flash-{{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+
+            <form class="auth-card" action="{{ url_for('auth_bp.login') }}" method="POST">
+
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}">
+                <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+
+                <div class="form-group">
+
+                    <label for="username">
+                        Username
+                    </label>
+
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="Enter your username"
+                        required
+                        autocomplete="username"
+                        value="{{ request.form.username if request.method == 'POST' else '' }}"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="password">
+                        Password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        required
+                        autocomplete="current-password"
+                    >
+
+                </div>
+
+
+                <div class="form-group checkbox-group">
+
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="remember" id="remember">
+                        <span>Remember me</span>
+                    </label>
+
+                </div>
+
+
+                <button type="submit" class="primary-btn auth-submit">
+                    Sign In →
+                </button>
+
+            </form>
+
+
+            <div class="auth-footer">
+                <p>
+                    Don't have an account?
+                    <a href="{{ url_for('auth_bp.register') }}">Create one</a>
+                </p>
+            </div>
+
+        </div>
+
+    </main>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+
+</html>

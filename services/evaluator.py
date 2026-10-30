@@ -1,7 +1,10 @@
 import re
+import logging
 
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
+
+logger = logging.getLogger(__name__)
 
 
 def evaluate_answer(question, answer, keywords=None):
@@ -38,7 +41,12 @@ def evaluate_answer(question, answer, keywords=None):
             )
             matrix = vectorizer.fit_transform([reference_text, answer])
             similarity = float(cosine_similarity(matrix[0:1], matrix[1:2])[0][0])
-        except ValueError:
+        except ValueError as e:
+            # TF-IDF can fail on very short answers or answers with only stop words
+            logger.warning(
+                "TF-IDF evaluation failed for question=%r answer=%r keywords=%r: %s",
+                question[:50], answer[:50], keywords, e
+            )
             similarity = 0.0
 
     if word_count >= 80:

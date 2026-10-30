@@ -526,6 +526,16 @@
 
         <div class="topbar-actions">
 
+            {% if current_user %}
+            <a
+                href="{{ url_for('auth_bp.logout') }}"
+                class="nav-button"
+                style="margin-right: 8px;"
+            >
+                Logout
+            </a>
+            {% endif %}
+
             <button
                 id="themeToggle"
                 class="theme-toggle"

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Not Found - IntervAI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script>
+        (function () {
+            if (localStorage.getItem("intervai-theme") === "dark") {
+                document.documentElement.classList.add("dark-mode");
+            }
+        })();
+    </script>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/" class="brand" aria-label="IntervAI Home">
+            <img src="{{ url_for('static', filename='images/intervai-icon.png') }}" alt="IntervAI" class="brand-icon">
+            <span class="brand-name">Interv<span>AI</span></span>
+        </a>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+            <span id="themeIcon">🌙</span>
+            <span id="themeText">Dark</span>
+        </button>
+    </nav>
+
+    <main class="error-page">
+        <div class="error-container">
+            <div class="error-code">404</div>
+            <h1>Page Not Found</h1>
+            <p>The page you're looking for doesn't exist or has been moved.</p>
+            <a href="{{ url_for('home') }}" class="primary-btn">Back to Home</a>
+        </div>
+    </main>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

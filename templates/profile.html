@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Profile - IntervAI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script>
+        (function () {
+            if (localStorage.getItem("intervai-theme") === "dark") {
+                document.documentElement.classList.add("dark-mode");
+            }
+        })();
+    </script>
+
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <a href="/" class="brand" aria-label="IntervAI Home">
+            <img src="{{ url_for('static', filename='images/intervai-icon.png') }}" alt="IntervAI" class="brand-icon">
+            <span class="brand-name">Interv<span>AI</span></span>
+        </a>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="{{ url_for('dashboard_bp.dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('interview_setup') }}">New Interview</a>
+        </div>
+
+        <div class="nav-links">
+            <span class="user-info">👤 {{ user.username }}</span>
+            <a href="{{ url_for('auth_bp.logout') }}" class="secondary-btn" style="padding: 8px 14px; font-size: 13px;">
+                Logout
+            </a>
+        </div>
+
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+            <span id="themeIcon">🌙</span>
+            <span id="themeText">Dark</span>
+        </button>
+
+    </nav>
+
+
+    <main class="profile-page">
+
+        <div class="profile-container">
+
+            <div class="profile-heading">
+
+                <div class="badge">
+                    👤 Profile
+                </div>
+
+                <h1>Your Profile</h1>
+
+                <p>
+                    Manage your account settings and interview preferences.
+                </p>
+
+            </div>
+
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-messages">
+                        {% for category, message in messages %}
+                            <div class="flash flash-{{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+
+            <!-- Account Info -->
+            <section class="profile-card">
+
+                <h2>Account Information</h2>
+
+                <div class="info-grid">
+
+                    <div class="info-item">
+                        <span class="info-label">Username</span>
+                        <span class="info-value">{{ user.username }}</span>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">Email</span>
+                        <span class="info-value">{{ user.email }}</span>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">Member Since</span>
+                        <span class="info-value">{{ user.created_at }}</span>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- Target Role -->
+            <section class="profile-card">
+
+                <h2>Target Job Role</h2>
+
+                <p class="section-description">
+                    Set your target role to get personalized interview recommendations.
+                </p>
+
+                <form action="{{ url_for('auth_bp.profile') }}" method="POST">
+
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}">
+
+                    <div class="form-group">
+
+                        <label for="target_role">Target Role</label>
+
+                        <select id="target_role" name="target_role">
+
+                            <option value="">
+                                Not specified
+                            </option>
+
+                            <option value="python-developer"
+                                {% if user.target_role == 'python-developer' %}selected{% endif %}>
+                                Python Developer
+                            </option>
+
+                            <option value="web-developer"
+                                {% if user.target_role == 'web-developer' %}selected{% endif %}>
+                                Web Developer
+                            </option>
+
+                            <option value="data-analyst"
+                                {% if user.target_role == 'data-analyst' %}selected{% endif %}>
+                                Data Analyst
+                            </option>
+
+                            <option value="machine-learning"
+                                {% if user.target_role == 'machine-learning' %}selected{% endif %}>
+                                Machine Learning Engineer
+                            </option>
+
+                            <option value="software-developer"
+                                {% if user.target_role == 'software-developer' %}selected{% endif %}>
+                                Software Developer
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <button type="submit" class="primary-btn">
+                        Save Changes
+                    </button>
+
+                </form>
+
+            </section>
+
+
+            <!-- Quick Actions -->
+            <section class="profile-card">
+
+                <h2>Quick Actions</h2>
+
+                <div class="action-buttons">
+
+                    <a href="{{ url_for('interview_setup') }}" class="primary-btn">
+                        🎯 Start New Interview
+                    </a>
+
+                    <a href="{{ url_for('dashboard_bp.dashboard') }}" class="secondary-btn">
+                        📊 View Dashboard
+                    </a>
+
+                    <a href="{{ url_for('dashboard_bp.interview_history') }}" class="secondary-btn">
+                        📚 Interview History
+                    </a>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+
+</html>

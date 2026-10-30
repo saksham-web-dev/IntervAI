@@ -1,5 +1,6 @@
 import sqlite3
 from pathlib import Path
+from werkzeug.security import generate_password_hash, check_password_hash
 
 
 # =========================================================
@@ -40,6 +41,23 @@ def init_db():
     cursor = connection.cursor()
 
     # -----------------------------------------------------
+    # Users table
+    # -----------------------------------------------------
+
+    cursor.execute(
+        """
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT NOT NULL UNIQUE,
+            email TEXT NOT NULL UNIQUE,
+            password_hash TEXT NOT NULL,
+            target_role TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+        """
+    )
+
+    # -----------------------------------------------------
     # Main interviews table
     # -----------------------------------------------------
 
@@ -47,6 +65,7 @@ def init_db():
         """
         CREATE TABLE IF NOT EXISTS interviews (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER,
             role TEXT NOT NULL,
             interview_type TEXT NOT NULL,
             difficulty TEXT NOT NULL,
@@ -54,10 +73,17 @@ def init_db():
             answered_questions INTEGER NOT NULL,
             score REAL NOT NULL,
             performance TEXT,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
         )
         """
     )
+
+    # Add user_id column if it doesn't exist (migration for existing databases)
+    cursor.execute("PRAGMA table_info(interviews)")
+    columns = [row[1] for row in cursor.fetchall()]
+    if "user_id" not in columns:
+        cursor.execute("ALTER TABLE interviews ADD COLUMN user_id INTEGER REFERENCES users(id) ON DELETE SET NULL")
 
     # -----------------------------------------------------
     # Individual answers table
@@ -94,6 +120,136 @@ def init_db():
 
 
 # =========================================================
+# USER MANAGEMENT
+# =========================================================
+
+def create_user(username, email, password, target_role=None):
+    """Create a new user with hashed password."""
+    password_hash = generate_password_hash(password)
+    connection = get_connection()
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute(
+            """
+            INSERT INTO users (username, email, password_hash, target_role)
+            VALUES (?, ?, ?, ?)
+            """,
+            (username, email, password_hash, target_role)
+        )
+
+        connection.commit()
+
+        return cursor.lastrowid
+
+    except sqlite3.IntegrityError as e:
+        if "username" in str(e):
+            raise ValueError("Username already exists")
+        elif "email" in str(e):
+            raise ValueError("Email already exists")
+        raise
+
+    finally:
+        connection.close()
+
+
+def get_user_by_id(user_id):
+    """Get user by ID."""
+    connection = get_connection()
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute(
+            """
+            SELECT id, username, email, target_role, created_at
+            FROM users
+            WHERE id = ?
+            """,
+            (user_id,)
+        )
+
+        return cursor.fetchone()
+
+    finally:
+        connection.close()
+
+
+def get_user_by_username(username):
+    """Get user by username (for login)."""
+    connection = get_connection()
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute(
+            """
+            SELECT id, username, email, password_hash, target_role, created_at
+            FROM users
+            WHERE username = ?
+            """,
+            (username,)
+        )
+
+        return cursor.fetchone()
+
+    finally:
+        connection.close()
+
+
+def get_user_by_email(email):
+    """Get user by email."""
+    connection = get_connection()
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute(
+            """
+            SELECT id, username, email, password_hash, target_role, created_at
+            FROM users
+            WHERE email = ?
+            """,
+            (email,)
+        )
+
+        return cursor.fetchone()
+
+    finally:
+        connection.close()
+
+
+def verify_password(user, password):
+    """Verify user's password."""
+    return check_password_hash(user["password_hash"], password)
+
+
+def update_user_profile(user_id, target_role=None):
+    """Update user's profile (target role)."""
+    connection = get_connection()
+
+    try:
+        cursor = connection.cursor()
+
+        if target_role is not None:
+            cursor.execute(
+                """
+                UPDATE users
+                SET target_role = ?
+                WHERE id = ?
+                """,
+                (target_role, user_id)
+            )
+            connection.commit()
+
+        return get_user_by_id(user_id)
+
+    finally:
+        connection.close()
+
+
+# =========================================================
 # SAVE INTERVIEW
 # =========================================================
 
@@ -104,7 +260,8 @@ def save_interview(
     total_questions,
     answered_questions,
     score,
-    performance
+    performance,
+    user_id=None
 ):
     connection = get_connection()
 
@@ -114,6 +271,7 @@ def save_interview(
         cursor.execute(
             """
             INSERT INTO interviews (
+                user_id,
                 role,
                 interview_type,
                 difficulty,
@@ -122,9 +280,10 @@ def save_interview(
                 score,
                 performance
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
+                user_id,
                 role,
                 interview_type,
                 difficulty,
@@ -215,33 +374,59 @@ def save_interview_answer(
 # GET ALL INTERVIEWS
 # =========================================================
 
-def get_all_interviews():
+def get_all_interviews(user_id=None):
     connection = get_connection()
 
     try:
         cursor = connection.cursor()
 
-        cursor.execute(
-            """
-            SELECT
-                i.*,
+        if user_id is not None:
+            cursor.execute(
+                """
+                SELECT
+                    i.*,
 
-                COALESCE(
-                    (
-                        SELECT COUNT(*)
-                        FROM interview_answers a
-                        WHERE a.interview_id = i.id
-                    ),
-                    0
-                ) AS answer_records
+                    COALESCE(
+                        (
+                            SELECT COUNT(*)
+                            FROM interview_answers a
+                            WHERE a.interview_id = i.id
+                        ),
+                        0
+                    ) AS answer_records
 
-            FROM interviews i
+                FROM interviews i
 
-            ORDER BY
-                datetime(i.created_at) DESC,
-                i.id DESC
-            """
-        )
+                WHERE i.user_id = ?
+
+                ORDER BY
+                    datetime(i.created_at) DESC,
+                    i.id DESC
+                """,
+                (user_id,)
+            )
+        else:
+            cursor.execute(
+                """
+                SELECT
+                    i.*,
+
+                    COALESCE(
+                        (
+                            SELECT COUNT(*)
+                            FROM interview_answers a
+                            WHERE a.interview_id = i.id
+                        ),
+                        0
+                    ) AS answer_records
+
+                FROM interviews i
+
+                ORDER BY
+                    datetime(i.created_at) DESC,
+                    i.id DESC
+                """
+            )
 
         return cursor.fetchall()
 
@@ -253,20 +438,30 @@ def get_all_interviews():
 # GET SINGLE INTERVIEW
 # =========================================================
 
-def get_interview_by_id(interview_id):
+def get_interview_by_id(interview_id, user_id=None):
     connection = get_connection()
 
     try:
         cursor = connection.cursor()
 
-        cursor.execute(
-            """
-            SELECT *
-            FROM interviews
-            WHERE id = ?
-            """,
-            (interview_id,)
-        )
+        if user_id is not None:
+            cursor.execute(
+                """
+                SELECT *
+                FROM interviews
+                WHERE id = ? AND user_id = ?
+                """,
+                (interview_id, user_id)
+            )
+        else:
+            cursor.execute(
+                """
+                SELECT *
+                FROM interviews
+                WHERE id = ?
+                """,
+                (interview_id,)
+            )
 
         return cursor.fetchone()
 
@@ -304,20 +499,30 @@ def get_interview_answers(interview_id):
 # GET INTERVIEW + ANSWERS
 # =========================================================
 
-def get_interview_with_answers(interview_id):
+def get_interview_with_answers(interview_id, user_id=None):
     connection = get_connection()
 
     try:
         cursor = connection.cursor()
 
-        cursor.execute(
-            """
-            SELECT *
-            FROM interviews
-            WHERE id = ?
-            """,
-            (interview_id,)
-        )
+        if user_id is not None:
+            cursor.execute(
+                """
+                SELECT *
+                FROM interviews
+                WHERE id = ? AND user_id = ?
+                """,
+                (interview_id, user_id)
+            )
+        else:
+            cursor.execute(
+                """
+                SELECT *
+                FROM interviews
+                WHERE id = ?
+                """,
+                (interview_id,)
+            )
 
         interview = cursor.fetchone()
 
@@ -346,35 +551,62 @@ def get_interview_with_answers(interview_id):
 # STATISTICS
 # =========================================================
 
-def get_interview_statistics():
+def get_interview_statistics(user_id=None):
     connection = get_connection()
 
     try:
         cursor = connection.cursor()
 
-        cursor.execute(
-            """
-            SELECT
-                COUNT(*) AS total_interviews,
+        if user_id is not None:
+            cursor.execute(
+                """
+                SELECT
+                    COUNT(*) AS total_interviews,
 
-                COALESCE(
-                    AVG(score),
-                    0
-                ) AS average_score,
+                    COALESCE(
+                        AVG(score),
+                        0
+                    ) AS average_score,
 
-                COALESCE(
-                    MAX(score),
-                    0
-                ) AS best_score,
+                    COALESCE(
+                        MAX(score),
+                        0
+                    ) AS best_score,
 
-                COALESCE(
-                    SUM(answered_questions),
-                    0
-                ) AS total_questions
+                    COALESCE(
+                        SUM(answered_questions),
+                        0
+                    ) AS total_questions
 
-            FROM interviews
-            """
-        )
+                FROM interviews
+                WHERE user_id = ?
+                """,
+                (user_id,)
+            )
+        else:
+            cursor.execute(
+                """
+                SELECT
+                    COUNT(*) AS total_interviews,
+
+                    COALESCE(
+                        AVG(score),
+                        0
+                    ) AS average_score,
+
+                    COALESCE(
+                        MAX(score),
+                        0
+                    ) AS best_score,
+
+                    COALESCE(
+                        SUM(answered_questions),
+                        0
+                    ) AS total_questions
+
+                FROM interviews
+                """
+            )
 
         return cursor.fetchone()
 
