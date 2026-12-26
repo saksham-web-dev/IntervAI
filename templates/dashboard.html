@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+
 <html lang="en">
 
 <head>
@@ -9,13 +10,7 @@
 
     <!-- Prevent theme flash -->
     <script>
-        (function () {
-            const theme = localStorage.getItem("intervai-theme");
-
-            if (theme === "dark") {
-                document.documentElement.classList.add("dark-mode");
-            }
-        })();
+        ();
     </script>
 
     <link
@@ -24,21 +19,66 @@
     >
 
     <style>
-        /* =========================================
-           DASHBOARD DESIGN SYSTEM
-        ========================================= */
+        /* =========================================================
+           DASHBOARD — DESIGN.md Compliant
+        ========================================================= */
+
+        /* --- Colors (from DESIGN.md) --- */
 
         :root {
-            --dash-radius: 20px;
-            --dash-shadow:
-                0 10px 35px rgba(20, 43, 74, 0.06);
-
-            --dash-glow:
-                0 0 0 1px rgba(139, 92, 246, 0.03);
-
-            --dash-accent-soft:
-                rgba(139, 92, 246, 0.09);
+            --dash-canvas: #010102;
+            --dash-surface-1: #0f1011;
+            --dash-surface-2: #141516;
+            --dash-surface-3: #18191a;
+            --dash-ink: #f7f8f8;
+            --dash-ink-muted: #d0d6e0;
+            --dash-ink-subtle: #8a8f98;
+            --dash-hairline: #23252a;
+            --dash-hairline-strong: #34343a;
+            --dash-hairline-tertiary: #3e3e44;
+            --dash-primary: #5e6ad2;
+            --dash-primary-hover: #828fff;
+            --dash-primary-focus: #5e69d1;
         }
+
+        html.dark-mode {
+            --dash-canvas: #010102;
+            --dash-surface-1: #0f1011;
+            --dash-surface-2: #141516;
+            --dash-surface-3: #18191a;
+            --dash-ink: #f7f8f8;
+            --dash-ink-muted: #d0d6e0;
+            --dash-ink-subtle: #8a8f98;
+            --dash-hairline: #23252a;
+            --dash-hairline-strong: #34343a;
+            --dash-hairline-tertiary: #3e3e44;
+            --dash-primary: #5e6ad2;
+            --dash-primary-hover: #828fff;
+            --dash-primary-focus: #5e69d1;
+        }
+
+        /* Light mode palette */
+        @media (prefers-color-scheme: light) {
+            :root {
+                --dash-canvas: #f8fafc;
+                --dash-surface-1: #f7f8f8;
+                --dash-surface-2: #f0f1f2;
+                --dash-surface-3: #e8eaeb;
+                --dash-ink: #0f0f0f;
+                --dash-ink-muted: #6b7280;
+                --dash-ink-subtle: #9ca3af;
+                --dash-hairline: #71717a;
+                --dash-hairline-strong: #888a8f;
+                --dash-hairline-tertiary: #a1a4a8;
+                --dash-primary: #5e6ad2;
+                --dash-primary-hover: #828fff;
+                --dash-primary-focus: #5e69d1;
+            }
+        }
+
+        /* =========================================================
+           RESET & GLOBAL
+        ========================================================= */
 
         * {
             box-sizing: border-box;
@@ -46,10 +86,20 @@
 
         body {
             margin: 0;
+            font-family:
+                "Inter",
+                ui-sans-serif,
+                system-ui,
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                Arial,
+                sans-serif;
+
             background:
                 radial-gradient(
                     circle at 10% 0%,
-                    rgba(139, 92, 246, 0.055),
+                    rgba(94, 106, 210, 0.055),
                     transparent 28%
                 ),
                 radial-gradient(
@@ -57,51 +107,68 @@
                     rgba(59, 130, 246, 0.045),
                     transparent 25%
                 ),
-                var(--background);
+                var(--dash-canvas);
 
-            color: var(--text);
+            color: var(--dash-ink);
         }
 
+        html.dark-mode body {
+            background:
+                radial-gradient(
+                    circle at 10% 0%,
+                    rgba(94, 106, 210, 0.08),
+                    transparent 30%
+                ),
+                radial-gradient(
+                    circle at 90% 5%,
+                    rgba(59, 130, 246, 0.07),
+                    transparent 27%
+                ),
+                var(--dash-canvas);
+        }
 
-        /* =========================================
+        body::selection {
+            background: rgba(94, 106, 210, 0.25);
+        }
+
+        /* =========================================================
            MAIN CONTAINER
-        ========================================= */
+        ========================================================= */
 
         .dashboard-container {
-            width: min(1240px, 100%);
+            width: min(1280px, 100%);
             margin: 0 auto;
-            padding: 28px 26px 55px;
+            padding: 24px 24px 56px;
+            max-width: 100%;
         }
 
-
-        /* =========================================
+        /* =========================================================
            TOP BAR
-        ========================================= */
+        ========================================================= */
 
         .topbar {
             display: flex;
             justify-content: space-between;
             align-items: center;
 
-            gap: 18px;
+            gap: 16px;
 
-            padding-bottom: 22px;
-            margin-bottom: 34px;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
 
-            border-bottom: 1px solid var(--border);
+            border-bottom: 1px solid var(--dash-hairline);
         }
 
         .brand {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
 
             text-decoration: none;
-            color: var(--text);
+            color: var(--dash-ink);
 
             font-size: 23px;
             font-weight: 800;
-
             letter-spacing: -0.8px;
         }
 
@@ -111,39 +178,39 @@
 
             object-fit: contain;
 
-            border-radius: 12px;
+            border-radius: 8px;
 
             box-shadow:
-                0 6px 18px rgba(139, 92, 246, 0.18);
+                0 6px 18px rgba(94, 106, 210, 0.18);
         }
 
         .brand-name span {
-            color: var(--primary);
+            color: var(--dash-primary);
         }
 
         .topbar-actions {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
         }
 
         .theme-toggle {
-            min-height: 42px;
+            min-height: 40px;
 
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
+            gap: 6px;
 
-            padding: 10px 15px;
+            padding: 8px 12px;
 
-            border: 1px solid var(--border-strong);
-            border-radius: 12px;
+            border: 1px solid var(--dash-hairline-strong);
+            border-radius: 10px;
 
-            background: var(--surface);
-            color: var(--text);
+            background: var(--dash-surface-1);
+            color: var(--dash-ink);
 
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 700;
 
             cursor: pointer;
@@ -151,110 +218,111 @@
             transition:
                 transform .2s ease,
                 border-color .2s ease,
-                background .2s ease,
+                color .2s ease,
                 box-shadow .2s ease;
         }
 
         .theme-toggle:hover {
             transform: translateY(-2px);
 
-            border-color: var(--primary);
+            border-color: var(--dash-primary);
+            color: var(--dash-primary);
 
             box-shadow:
-                0 8px 20px rgba(139, 92, 246, 0.10);
+                0 8px 20px rgba(94, 106, 210, 0.10);
         }
 
-
-        /* =========================================
+        /* =========================================================
            PAGE HEADER
-        ========================================= */
+        ========================================================= */
 
         .dashboard-header {
             display: flex;
             justify-content: space-between;
             align-items: flex-end;
 
-            gap: 20px;
+            gap: 16px;
             flex-wrap: wrap;
 
-            margin-bottom: 27px;
+            margin-bottom: 24px;
         }
 
         .eyebrow {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
 
-            margin-bottom: 11px;
+            margin-bottom: 8px;
 
-            color: var(--primary);
+            color: var(--dash-primary);
 
             font-size: 11px;
-            font-weight: 800;
+            font-weight: 700;
 
             letter-spacing: 1.5px;
             text-transform: uppercase;
         }
 
         .eyebrow-dot {
-            width: 7px;
-            height: 7px;
+            width: 6px;
+            height: 6px;
 
             border-radius: 50%;
 
             background: #22c55e;
 
             box-shadow:
-                0 0 10px rgba(34, 197, 94, 0.55);
+                0 0 8px rgba(34, 197, 94, 0.55);
         }
 
         .dashboard-header h1 {
-            margin: 0 0 9px;
+            margin: 0 0 6px;
 
-            font-size: clamp(27px, 3vw, 36px);
+            font-size: clamp(26px, 3vw, 34px);
 
             line-height: 1.15;
 
             letter-spacing: -1.3px;
+            color: var(--dash-ink);
         }
 
         .dashboard-header p {
             margin: 0;
 
-            max-width: 620px;
+            max-width: 560px;
 
-            color: var(--muted);
+            color: var(--dash-ink-muted);
 
-            font-size: 14px;
-            line-height: 1.7;
+            font-size: 13px;
+            line-height: 1.6;
         }
 
         .header-actions {
             display: flex;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 8px;
         }
 
         .nav-button {
-            min-height: 43px;
+            min-height: 38px;
 
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
+            gap: 6px;
 
-            padding: 10px 16px;
+            padding: 8px 14px;
 
-            border: 1px solid var(--border-strong);
-            border-radius: 12px;
+            border: 1px solid var(--dash-hairline-strong);
+            border-radius: 10px;
 
-            background: var(--surface);
-            color: var(--text);
-
-            text-decoration: none;
+            background: var(--dash-surface-1);
+            color: var(--dash-ink);
 
             font-size: 12px;
-            font-weight: 750;
+            font-weight: 600;
+
+            text-decoration: none;
 
             transition:
                 transform .2s ease,
@@ -265,10 +333,10 @@
         .nav-button:hover {
             transform: translateY(-2px);
 
-            border-color: var(--primary);
+            border-color: var(--dash-primary);
 
             box-shadow:
-                0 8px 20px rgba(139, 92, 246, 0.10);
+                0 8px 20px rgba(94, 106, 210, 0.10);
         }
 
         .nav-button.primary {
@@ -277,25 +345,25 @@
             background:
                 linear-gradient(
                     135deg,
-                    #7c3aed,
-                    #6366f1
+                    var(--dash-primary),
+                    var(--dash-primary-hover)
                 );
 
             border-color: transparent;
 
             box-shadow:
-                0 8px 22px rgba(99, 102, 241, 0.22);
+                0 8px 22px rgba(94, 106, 210, 0.22);
         }
 
         .nav-button.primary:hover {
             box-shadow:
-                0 12px 28px rgba(99, 102, 241, 0.30);
+                0 12px 28px rgba(94, 106, 210, 0.30);
         }
 
 
-        /* =========================================
+        /* =========================================================
            STATISTICS
-        ========================================= */
+        ========================================================= */
 
         .stats-grid {
             display: grid;
@@ -303,9 +371,9 @@
             grid-template-columns:
                 repeat(4, minmax(0, 1fr));
 
-            gap: 17px;
+            gap: 14px;
 
-            margin-bottom: 23px;
+            margin-bottom: 20px;
         }
 
         .stat-card {
@@ -313,16 +381,16 @@
 
             overflow: hidden;
 
-            padding: 22px;
+            padding: 18px;
 
-            border: 1px solid var(--border);
-            border-radius: var(--dash-radius);
+            border: 1px solid var(--dash-hairline);
+            border-radius: var(--radius-lg, 12px);
 
-            background: var(--surface);
+            background: var(--dash-surface-1);
 
             box-shadow:
-                var(--dash-shadow),
-                var(--dash-glow);
+                0 8px 22px rgba(0, 0, 0, 0.08),
+                0 0 0 1px rgba(255, 255, 255, 0.02);
 
             min-width: 0;
 
@@ -337,33 +405,33 @@
 
             position: absolute;
 
-            top: -60px;
-            right: -60px;
+            top: -50px;
+            right: -50px;
 
-            width: 130px;
-            height: 130px;
+            width: 110px;
+            height: 110px;
 
             border-radius: 50%;
 
             background:
                 radial-gradient(
                     circle,
-                    rgba(139, 92, 246, 0.10),
-                    transparent 70%
+                    rgba(94, 106, 210, 0.08),
+                    transparent 65%
                 );
 
             pointer-events: none;
         }
 
         .stat-card:hover {
-            transform: translateY(-4px);
+            transform: translateY(-3px);
 
             border-color:
-                rgba(139, 92, 246, 0.28);
+                rgba(94, 106, 210, 0.22);
 
             box-shadow:
-                0 18px 40px rgba(20, 43, 74, 0.09),
-                0 0 0 1px rgba(139, 92, 246, 0.04);
+                0 12px 32px rgba(0, 0, 0, 0.12),
+                0 0 0 1px rgba(94, 106, 210, 0.06);
         }
 
         .stat-top {
@@ -373,107 +441,107 @@
             justify-content: space-between;
             align-items: center;
 
-            gap: 10px;
+            gap: 8px;
 
-            margin-bottom: 20px;
+            margin-bottom: 16px;
         }
 
         .stat-label {
-            color: var(--muted);
+            color: var(--dash-ink-muted);
 
-            font-size: 12px;
-            font-weight: 750;
+            font-size: 11px;
+            font-weight: 600;
         }
 
         .stat-icon {
-            width: 40px;
-            height: 40px;
+            width: 36px;
+            height: 36px;
 
             display: grid;
             place-items: center;
 
-            border-radius: 13px;
+            border-radius: 10px;
 
             background:
                 linear-gradient(
                     135deg,
-                    rgba(139, 92, 246, 0.12),
-                    rgba(99, 102, 241, 0.07)
+                    rgba(94, 106, 210, 0.08),
+                    rgba(94, 106, 210, 0.04)
                 );
 
-            color: var(--primary);
+            color: var(--dash-primary);
 
-            font-size: 17px;
+            font-size: 15px;
 
             box-shadow:
-                inset 0 0 0 1px rgba(139, 92, 246, 0.07);
+                inset 0 0 0 1px rgba(94, 106, 210, 0.05);
         }
 
         .stat-value {
             position: relative;
 
-            font-size: clamp(26px, 3vw, 34px);
+            font-size: clamp(22px, 3vw, 28px);
 
             line-height: 1;
 
-            font-weight: 850;
+            font-weight: 800;
 
-            letter-spacing: -1.2px;
+            letter-spacing: -1.0px;
 
-            color: var(--text);
+            color: var(--dash-ink);
         }
 
         .stat-value .unit {
-            font-size: 14px;
+            font-size: 12px;
 
-            color: var(--muted);
+            color: var(--dash-ink-muted);
 
-            font-weight: 650;
+            font-weight: 500;
 
             letter-spacing: 0;
         }
 
         .stat-caption {
-            margin-top: 10px;
+            margin-top: 8px;
 
-            color: var(--muted);
+            color: var(--dash-ink-muted);
 
-            font-size: 11px;
-            line-height: 1.5;
+            font-size: 10px;
+            line-height: 1.4;
         }
 
 
-        /* =========================================
+        /* =========================================================
            MAIN GRID
-        ========================================= */
+        ========================================================= */
 
         .dashboard-grid {
             display: grid;
 
             grid-template-columns:
                 minmax(0, 1.8fr)
-                minmax(270px, 1fr);
+                minmax(280px, 1fr);
 
             align-items: start;
 
-            gap: 21px;
+            gap: 18px;
         }
 
         .dashboard-card {
             min-width: 0;
 
-            padding: 24px;
+            padding: 20px;
 
-            margin-bottom: 21px;
+            margin-bottom: 18px;
 
-            border: 1px solid var(--border);
-            border-radius: var(--dash-radius);
+            border: 1px solid var(--dash-hairline);
+            border-radius: var(--radius-lg, 12px);
 
-            background: var(--surface);
+            background: var(--dash-surface-1);
 
             box-shadow:
-                var(--dash-shadow),
-                var(--dash-glow);
+                0 8px 22px rgba(0, 0, 0, 0.08),
+                0 0 0 1px rgba(255, 255, 255, 0.02);
         }
 
         .card-heading {
@@ -482,36 +550,36 @@
             justify-content: space-between;
             align-items: center;
 
-            gap: 12px;
+            gap: 10px;
 
-            margin-bottom: 20px;
+            margin-bottom: 16px;
         }
 
         .card-heading h2 {
             margin: 0;
 
-            font-size: 16px;
-            font-weight: 800;
+            font-size: 15px;
+            font-weight: 700;
 
-            letter-spacing: -.35px;
+            letter-spacing: -0.3px;
         }
 
         .card-subtitle {
-            margin-top: 5px;
+            margin-top: 4px;
 
-            color: var(--muted);
+            color: var(--dash-ink-muted);
 
-            font-size: 12px;
+            font-size: 11px;
         }
 
         .text-link,
         .small-link {
-            color: var(--primary);
+            color: var(--dash-primary);
 
             text-decoration: none;
 
             font-size: 12px;
-            font-weight: 800;
+            font-weight: 700;
 
             white-space: nowrap;
 
@@ -525,9 +593,9 @@
         }
 
 
-        /* =========================================
+        /* =========================================================
            RECENT INTERVIEWS
-        ========================================= */
+        ========================================================= */
 
         .interview-list {
             display: flex;
@@ -540,15 +608,15 @@
             justify-content: space-between;
             align-items: center;
 
-            gap: 18px;
+            gap: 14px;
 
-            padding: 17px 12px;
+            padding: 14px 10px;
 
-            margin: 0 -12px;
+            margin: 0 -10px;
 
-            border-bottom: 1px solid var(--border);
+            border-bottom: 1px solid var(--dash-hairline);
 
-            border-radius: 11px;
+            border-radius: 10px;
 
             transition:
                 background .2s ease,
@@ -556,18 +624,18 @@
         }
 
         .interview-row:hover {
-            background: var(--surface-soft);
+            background: var(--dash-surface-2);
 
             transform: translateX(2px);
         }
 
         .interview-row:first-child {
-            padding-top: 12px;
+            padding-top: 10px;
         }
 
         .interview-row:last-child {
             border-bottom: none;
-            padding-bottom: 5px;
+            padding-bottom: 4px;
         }
 
         .interview-info {
@@ -578,14 +646,14 @@
         .interview-info strong {
             display: block;
 
-            margin-bottom: 9px;
+            margin-bottom: 6px;
 
-            color: var(--text);
+            color: var(--dash-ink);
 
-            font-size: 14px;
-            font-weight: 750;
+            font-size: 13px;
+            font-weight: 600;
 
-            line-height: 1.45;
+            line-height: 1.4;
 
             overflow-wrap: anywhere;
 
@@ -598,22 +666,22 @@
             flex-wrap: wrap;
             align-items: center;
 
-            gap: 7px;
+            gap: 5px;
 
-            color: var(--muted);
+            color: var(--dash-ink-muted);
 
-            font-size: 11px;
-            line-height: 1.5;
+            font-size: 10px;
+            line-height: 1.4;
         }
 
         .meta-pill {
-            padding: 5px 9px;
+            padding: 4px 7px;
 
-            border-radius: 8px;
+            border-radius: 6px;
 
-            background: var(--surface-soft);
+            background: var(--dash-surface-2);
 
-            border: 1px solid var(--border);
+            border: 1px solid var(--dash-hairline);
 
             text-transform: capitalize;
         }
@@ -623,7 +691,7 @@
 
             align-items: center;
 
-            gap: 15px;
+            gap: 12px;
 
             flex-shrink: 0;
         }
@@ -631,42 +699,42 @@
         .score-block {
             text-align: right;
 
-            min-width: 65px;
+            min-width: 55px;
         }
 
         .score {
-            color: var(--primary);
+            color: var(--dash-primary);
 
-            font-size: 21px;
-            font-weight: 850;
+            font-size: 18px;
+            font-weight: 700;
 
-            letter-spacing: -.6px;
+            letter-spacing: -0.5px;
 
             white-space: nowrap;
         }
 
         .score-unit {
-            color: var(--muted);
+            color: var(--dash-ink-muted);
 
-            font-size: 11px;
-            font-weight: 600;
+            font-size: 10px;
+            font-weight: 500;
         }
 
         .score-caption {
-            margin-top: 5px;
+            margin-top: 3px;
 
-            color: var(--muted);
+            color: var(--dash-ink-muted);
 
-            font-size: 10px;
-            font-weight: 600;
+            font-size: 9px;
+            font-weight: 500;
 
             text-transform: capitalize;
         }
 
 
-        /* =========================================
+        /* =========================================================
            EMPTY STATES
-        ========================================= */
+        ========================================================= */
 
         .empty-state {
             display: flex;
@@ -677,43 +745,41 @@
 
             justify-content: center;
 
-            min-height: 180px;
+            min-height: 150px;
 
-            padding: 25px;
+            padding: 20px;
 
             text-align: center;
         }
 
         .empty-icon {
-            width: 52px;
-            height: 52px;
+            width: 44px;
+            height: 44px;
 
             display: grid;
             place-items: center;
 
-            margin-bottom: 14px;
-
-            border-radius: 16px;
+            border-radius: 14px;
 
             background:
                 linear-gradient(
                     135deg,
-                    rgba(139, 92, 246, 0.10),
-                    rgba(99, 102, 241, 0.06)
+                    rgba(94, 106, 210, 0.08),
+                    rgba(94, 106, 210, 0.04)
                 );
 
-            font-size: 22px;
+            font-size: 18px;
         }
 
         .empty-state p {
-            max-width: 430px;
+            max-width: 380px;
 
-            margin: 0 0 18px;
+            margin: 0 0 12px;
 
-            color: var(--muted);
+            color: var(--dash-ink-muted);
 
-            font-size: 13px;
-            line-height: 1.7;
+            font-size: 12px;
+            line-height: 1.6;
         }
 
         .start-button {
@@ -722,40 +788,40 @@
             align-items: center;
             justify-content: center;
 
-            padding: 11px 17px;
+            padding: 9px 15px;
 
-            border-radius: 11px;
+            border-radius: 10px;
 
             background:
                 linear-gradient(
                     135deg,
-                    #7c3aed,
-                    #6366f1
+                    var(--dash-primary),
+                    var(--dash-primary-hover)
                 );
 
             color: #ffffff;
 
             text-decoration: none;
 
-            font-size: 12px;
-            font-weight: 800;
+            font-size: 11px;
+            font-weight: 700;
 
             box-shadow:
-                0 8px 22px rgba(99, 102, 241, 0.20);
+                0 8px 22px rgba(94, 106, 210, 0.18);
         }
 
 
-        /* =========================================
+        /* =========================================================
            PROGRESS CHART
-        ========================================= */
+        ========================================================= */
 
         .chart-wrap {
             position: relative;
 
             width: 100%;
-            height: 300px;
+            height: 280px;
 
-            padding-top: 5px;
+            padding-top: 4px;
         }
 
         #progressChart {
@@ -764,16 +830,16 @@
         }
 
 
-        /* =========================================
+        /* =========================================================
            INSIGHTS
-        ========================================= */
+        ========================================================= */
 
         .insight-list {
             display: flex;
 
             flex-direction: column;
 
-            gap: 10px;
+            gap: 8px;
         }
 
         .recommendation {
@@ -781,21 +847,21 @@
 
             align-items: flex-start;
 
-            gap: 11px;
+            gap: 8px;
 
-            padding: 13px;
+            padding: 11px;
 
-            border: 1px solid var(--border);
+            border: 1px solid var(--dash-hairline);
 
-            border-radius: 12px;
+            border-radius: 10px;
 
-            background: var(--surface-soft);
+            background: var(--dash-surface-2);
 
-            color: var(--text);
+            color: var(--dash-ink);
 
-            font-size: 12px;
+            font-size: 11px;
 
-            line-height: 1.6;
+            line-height: 1.5;
 
             transition:
                 transform .2s ease,
@@ -806,85 +872,52 @@
             transform: translateY(-2px);
 
             border-color:
-                rgba(139, 92, 246, 0.22);
+                rgba(94, 106, 210, 0.18);
         }
 
         .insight-icon {
-            width: 25px;
-            height: 25px;
+            width: 22px;
+            height: 22px;
 
             display: grid;
             place-items: center;
 
-            flex: 0 0 25px;
+            flex: 0 0 22px;
 
-            border-radius: 8px;
+            border-radius: 6px;
 
             background:
-                rgba(139, 92, 246, 0.10);
+                rgba(94, 106, 210, 0.08);
 
-            color: var(--primary);
+            color: var(--dash-primary);
 
-            font-size: 12px;
-            font-weight: 800;
+            font-size: 11px;
+            font-weight: 700;
         }
 
 
-        /* =========================================
+        /* =========================================================
            FOOTER
-        ========================================= */
+        ========================================================= */
 
         .dashboard-footer {
-            padding-top: 14px;
+            padding-top: 12px;
 
             text-align: center;
 
-            color: var(--muted);
+            color: var(--dash-ink-muted);
 
-            font-size: 11px;
+            font-size: 10px;
 
-            opacity: .75;
+            opacity: .7;
         }
 
 
-        /* =========================================
-           DARK MODE
-        ========================================= */
-
-        html.dark-mode body {
-            background:
-                radial-gradient(
-                    circle at 10% 0%,
-                    rgba(139, 92, 246, 0.08),
-                    transparent 30%
-                ),
-                radial-gradient(
-                    circle at 90% 5%,
-                    rgba(59, 130, 246, 0.07),
-                    transparent 27%
-                ),
-                var(--background);
-        }
-
-        html.dark-mode .stat-card,
-        html.dark-mode .dashboard-card {
-            box-shadow:
-                0 12px 38px rgba(0, 0, 0, .16),
-                0 0 0 1px rgba(255, 255, 255, .015);
-        }
-
-        html.dark-mode .stat-card:hover {
-            box-shadow:
-                0 18px 42px rgba(0, 0, 0, .24),
-                0 0 0 1px rgba(139, 92, 246, .10);
-        }
-
-
-        /* =========================================
+        /* =========================================================
            RESPONSIVE — TABLET
-        ========================================= */
+        ========================================================= */
 
-        @media (max-width: 1000px) {
+        @media (max-width: 1024px) {
 
             .stats-grid {
                 grid-template-columns:
@@ -895,47 +928,38 @@
                 grid-template-columns:
                     minmax(0, 1fr);
             }
-
-            .insights-column {
-                display: grid;
-
-                grid-template-columns:
-                    repeat(2, minmax(0, 1fr));
-
-                gap: 18px;
-            }
         }
 
 
-        /* =========================================
+        /* =========================================================
            RESPONSIVE — MOBILE
-        ========================================= */
+        ========================================================= */
 
         @media (max-width: 620px) {
 
             .dashboard-container {
-                padding: 17px 14px 35px;
+                padding: 15px 12px 30px;
             }
 
             .topbar {
-                margin-bottom: 25px;
-                padding-bottom: 16px;
+                margin-bottom: 20px;
+                padding-bottom: 14px;
             }
 
             .brand {
                 font-size: 20px;
-                gap: 8px;
+                gap: 6px;
             }
 
             .brand-icon {
-                width: 35px;
-                height: 35px;
+                width: 32px;
+                height: 32px;
             }
 
             .theme-toggle {
-                min-height: 38px;
+                min-height: 36px;
 
-                padding: 8px 11px;
+                padding: 7px 10px;
 
                 font-size: 11px;
             }
@@ -943,11 +967,11 @@
             .dashboard-header {
                 align-items: flex-start;
 
-                margin-bottom: 21px;
+                margin-bottom: 18px;
             }
 
             .dashboard-header h1 {
-                font-size: 27px;
+                font-size: 26px;
             }
 
             .header-actions {
@@ -959,59 +983,56 @@
             }
 
             .stats-grid {
-                gap: 11px;
+                gap: 10px;
 
-                margin-bottom: 15px;
+                margin-bottom: 12px;
             }
 
             .stat-card {
-                padding: 16px;
+                padding: 14px;
 
-                border-radius: 15px;
+                border-radius: 12px;
             }
 
             .stat-top {
-                margin-bottom: 15px;
+                margin-bottom: 12px;
             }
 
             .stat-icon {
-                width: 33px;
-                height: 33px;
+                width: 28px;
+                height: 28px;
 
-                border-radius: 10px;
+                border-radius: 8px;
 
-                font-size: 15px;
+                font-size: 13px;
             }
 
             .stat-label {
-                font-size: 11px;
-            }
-
-            .stat-value {
-                font-size: 25px;
-            }
-
-            .stat-caption {
                 font-size: 10px;
             }
 
-            .dashboard-card {
-                padding: 17px;
-
-                margin-bottom: 15px;
-
-                border-radius: 15px;
+            .stat-value {
+                font-size: 22px;
             }
 
-            .insights-column {
-                grid-template-columns:
-                    minmax(0, 1fr);
+            .stat-caption {
+                font-size: 9px;
+            }
 
-                gap: 0;
+            .dashboard-card {
+                padding: 15px;
+
+                margin-bottom: 12px;
+
+                border-radius: 12px;
+            }
+
+            .insight-list {
+                gap: 6px;
             }
 
             .chart-wrap {
-                height: 250px;
+                height: 220px;
             }
         }
 
@@ -1021,7 +1042,7 @@
             .interview-row {
                 align-items: flex-start;
 
-                gap: 9px;
+                gap: 7px;
             }
 
             .interview-right {
@@ -1029,32 +1050,32 @@
 
                 align-items: flex-end;
 
-                gap: 5px;
+                gap: 3px;
             }
 
             .score {
-                font-size: 17px;
+                font-size: 15px;
             }
 
             .interview-meta {
-                font-size: 10px;
+                font-size: 9px;
             }
 
             .meta-pill {
-                padding: 4px 7px;
+                padding: 3px 5px;
             }
 
             .nav-button {
-                padding: 9px 10px;
+                padding: 8px 8px;
 
-                font-size: 11px;
+                font-size: 10px;
             }
         }
 
 
-        /* =========================================
+        /* =========================================================
            REDUCED MOTION
-        ========================================= */
+        ========================================================= */
 
         @media (prefers-reduced-motion: reduce) {
 
@@ -1106,22 +1127,17 @@
             <a
                 href="{{ url_for('auth_bp.logout') }}"
                 class="nav-button"
-                style="margin-right: 8px;"
+                style="margin-right: 6px;"
             >
                 Logout
             </a>
             {% endif %}
 
-            <button
-                id="themeToggle"
-                class="theme-toggle"
-                type="button"
-                aria-label="Toggle color theme"
-            >
+            
 
-                <span id="themeIcon">🌙</span>
+                <span id="">🌙</span>
 
-                <span id="themeText">Dark Mode</span>
+                <span id="">Dark Mode</span>
 
             </button>
 
@@ -1376,7 +1392,6 @@
                                             {{ interview.difficulty|default("Practice") }}
                                         </span>
 
-
                                         <span class="meta-pill">
                                             {{ interview.interview_type|default("Interview") }}
                                         </span>
@@ -1384,9 +1399,9 @@
 
                                         {% if interview.date %}
 
-                                            <span>
-                                                {{ interview.date }}
-                                            </span>
+                                        <span>
+                                            {{ interview.date }}
+                                        </span>
 
                                         {% endif %}
 
@@ -1422,15 +1437,15 @@
 
                                     {% if interview.id %}
 
-                                        <a
-                                            class="small-link"
-                                            href="{{ url_for(
-                                                'dashboard_bp.interview_detail',
-                                                interview_id=interview.id
-                                            ) }}"
-                                        >
-                                            Details →
-                                        </a>
+                                    <a
+                                        class="small-link"
+                                        href="{{ url_for(
+                                            'dashboard_bp.interview_detail',
+                                            interview_id=interview.id
+                                        ) }}"
+                                    >
+                                        Details →
+                                    </a>
 
                                     {% endif %}
 
@@ -1441,7 +1456,6 @@
                         {% endfor %}
 
                     </div>
-
 
                 {% else %}
 
@@ -1455,7 +1469,6 @@
                             You haven't completed any interviews yet.
                             Start your first session to see your progress here.
                         </p>
-
 
                         <a
                             href="{{ url_for('interview_setup') }}"
@@ -1491,33 +1504,33 @@
 
                     </div>
 
-                </div>
 
+                    {% if progress_data %}
 
-                {% if progress_data %}
+                        <div class="chart-wrap">
 
-                    <div class="chart-wrap">
+                            <canvas id="progressChart"></canvas>
 
-                        <canvas id="progressChart"></canvas>
-
-                    </div>
-
-                {% else %}
-
-                    <div class="empty-state">
-
-                        <div class="empty-icon">
-                            📈
                         </div>
 
-                        <p>
-                            Complete more interviews to see your
-                            performance progress here.
-                        </p>
+                    {% else %}
 
-                    </div>
+                        <div class="empty-state">
 
-                {% endif %}
+                            <div class="empty-icon">
+                                📈
+                            </div>
+
+                            <p>
+                                Complete more interviews to see your
+                                performance progress here.
+                            </p>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
 
             </section>
 
@@ -1642,7 +1655,6 @@
 
                     </div>
 
-
                 {% else %}
 
                     <div class="insight-list">
@@ -1659,7 +1671,6 @@
                             </span>
 
                         </div>
-
 
                         <div class="recommendation">
 
@@ -1847,13 +1858,11 @@
                         ]
                     },
 
-
                     options: {
 
                         responsive: true,
 
                         maintainAspectRatio: false,
-
 
                         interaction: {
 
@@ -1861,7 +1870,6 @@
 
                             mode: "index"
                         },
-
 
                         plugins: {
 
@@ -1892,7 +1900,6 @@
 
                                 displayColors: false,
 
-
                                 callbacks: {
 
                                     label:
@@ -1911,7 +1918,6 @@
                             }
 
                         },
-
 
                         scales: {
 
@@ -1939,16 +1945,13 @@
 
                                     display: false
                                 }
-
                             },
-
 
                             y: {
 
                                 min: 0,
 
                                 max: 100,
-
 
                                 ticks: {
 
@@ -1961,7 +1964,6 @@
 
                                 },
 
-
                                 grid: {
 
                                     color:
@@ -1970,12 +1972,10 @@
                                     drawTicks: false
                                 },
 
-
                                 border: {
 
                                     display: false
                                 }
-
                             }
 
                         }
@@ -1983,11 +1983,14 @@
                     }
 
                 }
+
             );
+
+
+            renderProgressChart();
+
         }
 
-
-        renderProgressChart();
 
     </script>
 
@@ -1998,51 +2001,7 @@
      GLOBAL THEME + CURSOR
 ========================================= -->
 
-<script>
-
-    /*
-       Theme is primarily handled by script.js.
-       This only refreshes the dashboard chart
-       when the theme changes.
-    */
-
-    const dashboardThemeToggle =
-        document.getElementById(
-            "themeToggle"
-        );
-
-
-    if (dashboardThemeToggle) {
-
-        dashboardThemeToggle.addEventListener(
-            "click",
-            function () {
-
-                setTimeout(function () {
-
-                    if (
-                        typeof renderProgressChart ===
-                        "function"
-                    ) {
-                        renderProgressChart();
-                    }
-
-                }, 50);
-
-            }
-        );
-
-    }
-
-</script>
-
-
-<!-- =========================================
-     GLOBAL JAVASCRIPT
-========================================= -->
-
 <script src="{{ url_for('static', filename='js/script.js') }}"></script>
-
 
 </body>
 </html>

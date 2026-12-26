@@ -1,10 +1,9 @@
 <!DOCTYPE html>
+
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Interview - IntervAI</title>
@@ -14,13 +13,8 @@
 
 
     <script>
-        (function () {
-            if (localStorage.getItem("intervai-theme") === "dark") {
-                document.documentElement.classList.add("dark-mode");
-            }
-        })();
+        ();
     </script>
-
 </head>
 
 
@@ -45,10 +39,7 @@
         </a>
         {% endif %}
 
-        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
-            <span id="themeIcon">🌙</span>
-            <span id="themeText">Dark</span>
-        </button>
+        
 
     </nav>
 
@@ -85,6 +76,7 @@
 
             <div class="question-card">
 
+
                 <p class="question-number">
                     QUESTION {{ question_number }}
                 </p>
@@ -98,6 +90,7 @@
                 <!-- ANSWER FORM -->
 
                 <form action="/submit_answer" method="POST">
+
 
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}">
 
@@ -144,11 +137,9 @@
                             class="submit-answer">
 
                             Submit & Next →
-
                         </button>
 
                     {% endif %}
-
 
                 </form>
 
@@ -163,7 +154,5 @@
 
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 
-
 </body>
-
 </html>

@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+
 <html lang="en">
 
 <head>
@@ -11,13 +12,8 @@
           href="{{ url_for('static', filename='css/style.css') }}">
 
     <script>
-        (function () {
-            if (localStorage.getItem("intervai-theme") === "dark") {
-                document.documentElement.classList.add("dark-mode");
-            }
-        })();
+        ();
     </script>
-
 </head>
 
 <body>
@@ -33,13 +29,9 @@
             <a href="/">Home</a>
         </div>
 
-        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
-            <span id="themeIcon">🌙</span>
-            <span id="themeText">Dark</span>
-        </button>
+        
 
     </nav>
-
 
     <main class="auth-page">
 
@@ -76,6 +68,7 @@
             <form class="auth-card" action="{{ url_for('auth_bp.register') }}" method="POST">
 
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}">
+
 
                 <div class="form-group">
 
@@ -204,10 +197,12 @@
 
 
             <div class="auth-footer">
+
                 <p>
                     Already have an account?
                     <a href="{{ url_for('auth_bp.login') }}">Sign in</a>
                 </p>
+
             </div>
 
         </div>
@@ -217,5 +212,4 @@
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 
 </body>
-
 </html>
